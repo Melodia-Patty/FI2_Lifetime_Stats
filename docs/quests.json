@@ -1,5 +1,5 @@
 {
- "updated": 1795881691359,
+ "updated": 1795885292921,
  "quests": [
   {
    "id": 20,
@@ -27,19 +27,19 @@
    "completions": 31
   },
   {
+   "id": 15,
+   "name": "Open leg boxes",
+   "completions": 25
+  },
+  {
    "id": 24,
    "name": "Kill bots in nonstop mode",
    "completions": 25
   },
   {
-   "id": 15,
-   "name": "Open leg boxes",
-   "completions": 24
-  },
-  {
    "id": 11,
    "name": "Win games",
-   "completions": 21
+   "completions": 22
   },
   {
    "id": 19,
