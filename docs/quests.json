@@ -1,5 +1,5 @@
 {
- "updated": 1795892499112,
+ "updated": 1795896097549,
  "quests": [
   {
    "id": 20,
@@ -62,13 +62,13 @@
    "completions": 8
   },
   {
-   "id": 12,
-   "name": "Top5 points",
-   "completions": 3
-  },
-  {
    "id": 17,
    "name": "Buff allies as a wizard",
+   "completions": 4
+  },
+  {
+   "id": 12,
+   "name": "Top5 points",
    "completions": 3
   },
   {
