@@ -1,20 +1,20 @@
 {
- "updated": 1795975291084,
+ "updated": 1795978888937,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 55
+   "completions": 62
   },
   {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
-   "completions": 47
+   "completions": 50
   },
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 42
+   "completions": 43
   },
   {
    "id": 3,
@@ -29,17 +29,17 @@
   {
    "id": 15,
    "name": "Open leg boxes",
+   "completions": 28
+  },
+  {
+   "id": 11,
+   "name": "Win games",
    "completions": 27
   },
   {
    "id": 24,
    "name": "Kill bots in nonstop mode",
    "completions": 25
-  },
-  {
-   "id": 11,
-   "name": "Win games",
-   "completions": 24
   },
   {
    "id": 19,
