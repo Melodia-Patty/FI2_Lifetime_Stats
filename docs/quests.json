@@ -1,10 +1,10 @@
 {
- "updated": 1795978888937,
+ "updated": 1795982499837,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 62
+   "completions": 67
   },
   {
    "id": 2,
@@ -19,7 +19,7 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 39
+   "completions": 40
   },
   {
    "id": 1,
@@ -64,7 +64,7 @@
   {
    "id": 17,
    "name": "Buff allies as a wizard",
-   "completions": 5
+   "completions": 7
   },
   {
    "id": 12,
