@@ -1,10 +1,10 @@
 {
- "updated": 1795964492545,
+ "updated": 1795968089404,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 54
+   "completions": 55
   },
   {
    "id": 2,
@@ -19,17 +19,17 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 36
+   "completions": 39
   },
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 32
+   "completions": 33
   },
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 25
+   "completions": 27
   },
   {
    "id": 24,
@@ -39,7 +39,7 @@
   {
    "id": 11,
    "name": "Win games",
-   "completions": 22
+   "completions": 24
   },
   {
    "id": 19,
@@ -59,12 +59,12 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 10
+   "completions": 11
   },
   {
    "id": 17,
    "name": "Buff allies as a wizard",
-   "completions": 4
+   "completions": 5
   },
   {
    "id": 12,
