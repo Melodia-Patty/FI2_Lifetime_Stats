@@ -1,5 +1,5 @@
 {
- "updated": 1795953694165,
+ "updated": 1795957290004,
  "quests": [
   {
    "id": 20,
@@ -59,7 +59,7 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 9
+   "completions": 10
   },
   {
    "id": 17,
