@@ -1,5 +1,5 @@
 {
- "updated": 1795982499837,
+ "updated": 1795986090138,
  "quests": [
   {
    "id": 20,
@@ -27,14 +27,14 @@
    "completions": 33
   },
   {
-   "id": 15,
-   "name": "Open leg boxes",
-   "completions": 28
-  },
-  {
    "id": 11,
    "name": "Win games",
-   "completions": 27
+   "completions": 31
+  },
+  {
+   "id": 15,
+   "name": "Open leg boxes",
+   "completions": 29
   },
   {
    "id": 24,
