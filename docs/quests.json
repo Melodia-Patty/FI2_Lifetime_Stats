@@ -1,5 +1,5 @@
 {
- "updated": 1796137301998,
+ "updated": 1796140894333,
  "quests": [
   {
    "id": 20,
@@ -19,7 +19,7 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 40
+   "completions": 41
   },
   {
    "id": 1,
