@@ -1,5 +1,5 @@
 {
- "updated": 1796155327864,
+ "updated": 1796158889732,
  "quests": [
   {
    "id": 20,
@@ -82,6 +82,11 @@
    "completions": 1
   },
   {
+   "id": 21,
+   "name": "Play on different maps",
+   "completions": 1
+  },
+  {
    "id": 6,
    "name": "Kill bots with two-handed / polearms / magic",
    "completions": 0
@@ -109,11 +114,6 @@
   {
    "id": 18,
    "name": "Win as different factions",
-   "completions": 0
-  },
-  {
-   "id": 21,
-   "name": "Play on different maps",
    "completions": 0
   },
   {
