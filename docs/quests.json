@@ -1,10 +1,10 @@
 {
- "updated": 1796248896638,
+ "updated": 1796252529347,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 67
+   "completions": 69
   },
   {
    "id": 2,
@@ -14,12 +14,12 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 43
+   "completions": 44
   },
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 42
+   "completions": 43
   },
   {
    "id": 1,
@@ -72,13 +72,13 @@
    "completions": 7
   },
   {
-   "id": 5,
-   "name": "Kill bots with one-handed / spears / throwing",
-   "completions": 5
-  },
-  {
    "id": 12,
    "name": "Top5 points",
+   "completions": 6
+  },
+  {
+   "id": 5,
+   "name": "Kill bots with one-handed / spears / throwing",
    "completions": 5
   },
   {
