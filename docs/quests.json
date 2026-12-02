@@ -1,5 +1,5 @@
 {
- "updated": 1796169695986,
+ "updated": 1796173295145,
  "quests": [
   {
    "id": 20,
@@ -24,7 +24,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 35
+   "completions": 36
   },
   {
    "id": 11,
@@ -49,7 +49,7 @@
   {
    "id": 8,
    "name": "Kills without dying",
-   "completions": 17
+   "completions": 18
   },
   {
    "id": 23,
@@ -69,7 +69,7 @@
   {
    "id": 12,
    "name": "Top5 points",
-   "completions": 3
+   "completions": 4
   },
   {
    "id": 5,
