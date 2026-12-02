@@ -1,5 +1,5 @@
 {
- "updated": 1796245295037,
+ "updated": 1796248896638,
  "quests": [
   {
    "id": 20,
@@ -19,7 +19,7 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 41
+   "completions": 42
   },
   {
    "id": 1,
@@ -62,24 +62,24 @@
    "completions": 11
   },
   {
+   "id": 21,
+   "name": "Play on different maps",
+   "completions": 8
+  },
+  {
    "id": 17,
    "name": "Buff allies as a wizard",
    "completions": 7
   },
   {
-   "id": 21,
-   "name": "Play on different maps",
-   "completions": 7
+   "id": 5,
+   "name": "Kill bots with one-handed / spears / throwing",
+   "completions": 5
   },
   {
    "id": 12,
    "name": "Top5 points",
    "completions": 5
-  },
-  {
-   "id": 5,
-   "name": "Kill bots with one-handed / spears / throwing",
-   "completions": 3
   },
   {
    "id": 4,
