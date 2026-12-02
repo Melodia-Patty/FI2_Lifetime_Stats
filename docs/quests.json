@@ -1,5 +1,5 @@
 {
- "updated": 1796241709986,
+ "updated": 1796245295037,
  "quests": [
   {
    "id": 20,
@@ -24,12 +24,12 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 36
+   "completions": 37
   },
   {
    "id": 11,
    "name": "Win games",
-   "completions": 31
+   "completions": 32
   },
   {
    "id": 15,
@@ -74,7 +74,7 @@
   {
    "id": 12,
    "name": "Top5 points",
-   "completions": 4
+   "completions": 5
   },
   {
    "id": 5,
