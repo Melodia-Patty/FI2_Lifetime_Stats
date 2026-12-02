@@ -1,5 +1,5 @@
 {
- "updated": 1796166098170,
+ "updated": 1796169695986,
  "quests": [
   {
    "id": 20,
@@ -77,13 +77,13 @@
    "completions": 2
   },
   {
-   "id": 4,
-   "name": "Kill bots with bows / crossbows / firearms",
-   "completions": 1
-  },
-  {
    "id": 21,
    "name": "Play on different maps",
+   "completions": 2
+  },
+  {
+   "id": 4,
+   "name": "Kill bots with bows / crossbows / firearms",
    "completions": 1
   },
   {
