@@ -1334,7 +1334,7 @@ const TABS = {
     ['deaths','Deaths','Number of player deaths\n\nDoes not include traitor games, PvP, friendly fire or certain special events'],
     ['points','Top Points','After each boss, the top 5 players by kills are displayed in chat and receive points.\n\nAt least 5 players must be online. If more than 20 ppl are online points are doubled. If more than 40 ppl are present points are tripled'],
     ['quests','Quests','Weekly quests completed. Check your current progress in game with /quests command'],
-    ['waves','Waves','Total waves cleared'],
+    ['waves','Waves','Total waves survived'],
     ['wins','Wins','Games won - cleared dev waves'],
     ['bosses','Bosses','Bosses slain by player. Credit goes to the one who dealt the most damage'],
     ['finals','End bosses','End-game bosses (level 70 or higher) slain by player. Credit goes to the one who dealt the most damage'],
@@ -1806,7 +1806,7 @@ function playUiSound(kind){
 const numberTitle = number => Math.abs(number) >= 1000 ? ' title="' + esc(fmt(number)) + '"' : '';
 const compactHtml = (tag,number) => '<' + tag + numberTitle(number) + '>' + fmtCompact(number) + '</' + tag + '>';
 const COUNT_KEYS = ['heroTypes','unitTypes','mapTypes'];
-const FACTION_STAT_WORDS = {score:'score earned',kills:'kills',deaths:'deaths',waves:'waves cleared',wins:'wins'};
+const FACTION_STAT_WORDS = {score:'score earned',kills:'kills',deaths:'deaths',waves:'waves survived',wins:'wins'};
 function rankTrigger(key,label,rankLabel,note){
   return '<span class="pm-rank-trigger" role="button" tabindex="0" data-rank="' + esc(key) + '" data-rank-label="' + esc(rankLabel) + '" data-note="' + esc(note || '') + '" aria-label="' + esc('Open top 10 players for ' + rankLabel) + '">' + esc(label) + '</span>';
 }
