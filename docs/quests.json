@@ -1,5 +1,5 @@
 {
- "updated": 1796317305399,
+ "updated": 1796320895623,
  "quests": [
   {
    "id": 20,
@@ -57,13 +57,13 @@
    "completions": 14
   },
   {
-   "id": 13,
-   "name": "Slay bosses",
-   "completions": 12
-  },
-  {
    "id": 21,
    "name": "Play on different maps",
+   "completions": 13
+  },
+  {
+   "id": 13,
+   "name": "Slay bosses",
    "completions": 12
   },
   {
