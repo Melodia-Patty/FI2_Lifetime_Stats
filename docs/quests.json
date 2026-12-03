@@ -1,5 +1,5 @@
 {
- "updated": 1796252529347,
+ "updated": 1796256156250,
  "quests": [
   {
    "id": 20,
@@ -12,14 +12,14 @@
    "completions": 51
   },
   {
-   "id": 10,
-   "name": "Beat waves",
+   "id": 3,
+   "name": "Hit headshots",
    "completions": 44
   },
   {
-   "id": 3,
-   "name": "Hit headshots",
-   "completions": 43
+   "id": 10,
+   "name": "Beat waves",
+   "completions": 44
   },
   {
    "id": 1,
@@ -29,7 +29,7 @@
   {
    "id": 11,
    "name": "Win games",
-   "completions": 32
+   "completions": 33
   },
   {
    "id": 15,
@@ -59,12 +59,12 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 11
+   "completions": 12
   },
   {
    "id": 21,
    "name": "Play on different maps",
-   "completions": 8
+   "completions": 9
   },
   {
    "id": 17,
