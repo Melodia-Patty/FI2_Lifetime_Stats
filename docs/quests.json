@@ -1,5 +1,5 @@
 {
- "updated": 1796328097741,
+ "updated": 1796331704110,
  "quests": [
   {
    "id": 20,
@@ -19,21 +19,21 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 44
+   "completions": 45
   },
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 38
-  },
-  {
-   "id": 11,
-   "name": "Win games",
-   "completions": 34
+   "completions": 39
   },
   {
    "id": 15,
    "name": "Open leg boxes",
+   "completions": 37
+  },
+  {
+   "id": 11,
+   "name": "Win games",
    "completions": 34
   },
   {
