@@ -1,5 +1,5 @@
 {
- "updated": 1796259696086,
+ "updated": 1796263298963,
  "quests": [
   {
    "id": 20,
@@ -29,12 +29,12 @@
   {
    "id": 11,
    "name": "Win games",
-   "completions": 33
+   "completions": 34
   },
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 30
+   "completions": 31
   },
   {
    "id": 24,
@@ -42,14 +42,14 @@
    "completions": 25
   },
   {
-   "id": 19,
-   "name": "Beat a custom invasion",
+   "id": 8,
+   "name": "Kills without dying",
    "completions": 19
   },
   {
-   "id": 8,
-   "name": "Kills without dying",
-   "completions": 18
+   "id": 19,
+   "name": "Beat a custom invasion",
+   "completions": 19
   },
   {
    "id": 23,
