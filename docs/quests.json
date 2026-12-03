@@ -1,5 +1,5 @@
 {
- "updated": 1796335313060,
+ "updated": 1796338902733,
  "quests": [
   {
    "id": 20,
@@ -52,14 +52,14 @@
    "completions": 19
   },
   {
-   "id": 23,
-   "name": "Kill bots on Hard or Risky",
+   "id": 21,
+   "name": "Play on different maps",
    "completions": 14
   },
   {
-   "id": 21,
-   "name": "Play on different maps",
-   "completions": 13
+   "id": 23,
+   "name": "Kill bots on Hard or Risky",
+   "completions": 14
   },
   {
    "id": 13,
