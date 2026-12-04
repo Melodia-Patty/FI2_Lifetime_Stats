@@ -1,5 +1,5 @@
 {
- "updated": 1796414511486,
+ "updated": 1796418103285,
  "quests": [
   {
    "id": 20,
@@ -19,7 +19,7 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 45
+   "completions": 46
   },
   {
    "id": 1,
@@ -27,14 +27,14 @@
    "completions": 41
   },
   {
-   "id": 15,
-   "name": "Open leg boxes",
+   "id": 11,
+   "name": "Win games",
    "completions": 37
   },
   {
-   "id": 11,
-   "name": "Win games",
-   "completions": 35
+   "id": 15,
+   "name": "Open leg boxes",
+   "completions": 37
   },
   {
    "id": 24,
@@ -54,7 +54,7 @@
   {
    "id": 21,
    "name": "Play on different maps",
-   "completions": 17
+   "completions": 18
   },
   {
    "id": 23,
@@ -64,7 +64,7 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 12
+   "completions": 13
   },
   {
    "id": 5,
