@@ -1,5 +1,5 @@
 {
- "updated": 1796493697214,
+ "updated": 1796497297585,
  "quests": [
   {
    "id": 20,
@@ -19,12 +19,12 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 46
+   "completions": 47
   },
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 44
+   "completions": 45
   },
   {
    "id": 15,
@@ -44,7 +44,7 @@
   {
    "id": 21,
    "name": "Play on different maps",
-   "completions": 22
+   "completions": 23
   },
   {
    "id": 8,
@@ -69,7 +69,7 @@
   {
    "id": 5,
    "name": "Kill bots with one-handed / spears / throwing",
-   "completions": 11
+   "completions": 12
   },
   {
    "id": 12,
