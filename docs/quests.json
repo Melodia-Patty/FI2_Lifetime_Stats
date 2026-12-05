@@ -1,5 +1,5 @@
 {
- "updated": 1796486500667,
+ "updated": 1796490090535,
  "quests": [
   {
    "id": 20,
@@ -42,6 +42,11 @@
    "completions": 25
   },
   {
+   "id": 21,
+   "name": "Play on different maps",
+   "completions": 20
+  },
+  {
    "id": 8,
    "name": "Kills without dying",
    "completions": 19
@@ -49,11 +54,6 @@
   {
    "id": 19,
    "name": "Beat a custom invasion",
-   "completions": 19
-  },
-  {
-   "id": 21,
-   "name": "Play on different maps",
    "completions": 19
   },
   {
