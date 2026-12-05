@@ -1,10 +1,10 @@
 {
- "updated": 1796428907808,
+ "updated": 1796432498001,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 69
+   "completions": 70
   },
   {
    "id": 2,
@@ -29,7 +29,7 @@
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 40
+   "completions": 41
   },
   {
    "id": 11,
