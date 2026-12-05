@@ -1,5 +1,5 @@
 {
- "updated": 1796482910509,
+ "updated": 1796486500667,
  "quests": [
   {
    "id": 20,
@@ -14,7 +14,7 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 48
+   "completions": 49
   },
   {
    "id": 3,
@@ -72,14 +72,14 @@
    "completions": 11
   },
   {
-   "id": 17,
-   "name": "Buff allies as a wizard",
+   "id": 12,
+   "name": "Top5 points",
    "completions": 7
   },
   {
-   "id": 12,
-   "name": "Top5 points",
-   "completions": 6
+   "id": 17,
+   "name": "Buff allies as a wizard",
+   "completions": 7
   },
   {
    "id": 4,
