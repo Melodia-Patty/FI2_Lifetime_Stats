@@ -1,5 +1,5 @@
 {
- "updated": 1796558495561,
+ "updated": 1796562091765,
  "quests": [
   {
    "id": 20,
@@ -24,7 +24,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 45
+   "completions": 46
   },
   {
    "id": 15,
@@ -37,14 +37,14 @@
    "completions": 37
   },
   {
-   "id": 24,
-   "name": "Kill bots in nonstop mode",
+   "id": 21,
+   "name": "Play on different maps",
    "completions": 25
   },
   {
-   "id": 21,
-   "name": "Play on different maps",
-   "completions": 24
+   "id": 24,
+   "name": "Kill bots in nonstop mode",
+   "completions": 25
   },
   {
    "id": 8,
