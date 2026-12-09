@@ -1,5 +1,5 @@
 {
- "updated": 1796775626701,
+ "updated": 1796778091911,
  "quests": [
   {
    "id": 20,
@@ -92,6 +92,11 @@
    "completions": 3
   },
   {
+   "id": 14,
+   "name": "Slay end-game bosses",
+   "completions": 1
+  },
+  {
    "id": 7,
    "name": "Kill bots with every weapon type",
    "completions": 0
@@ -99,11 +104,6 @@
   {
    "id": 9,
    "name": "Kills with max 1 death",
-   "completions": 0
-  },
-  {
-   "id": 14,
-   "name": "Slay end-game bosses",
    "completions": 0
   },
   {
