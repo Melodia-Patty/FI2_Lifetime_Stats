@@ -1,5 +1,5 @@
 {
- "updated": 1796850104679,
+ "updated": 1796853696454,
  "quests": [
   {
    "id": 20,
@@ -14,7 +14,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 51
+   "completions": 52
   },
   {
    "id": 2,
@@ -82,6 +82,11 @@
    "completions": 7
   },
   {
+   "id": 14,
+   "name": "Slay end-game bosses",
+   "completions": 4
+  },
+  {
    "id": 4,
    "name": "Kill bots with bows / crossbows / firearms",
    "completions": 3
@@ -89,11 +94,6 @@
   {
    "id": 6,
    "name": "Kill bots with two-handed / polearms / magic",
-   "completions": 3
-  },
-  {
-   "id": 14,
-   "name": "Slay end-game bosses",
    "completions": 3
   },
   {
