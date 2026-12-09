@@ -2466,10 +2466,10 @@ import { initLeaderboard } from './leaderboard/leaderboard-ui.js';
 initLeaderboard({
   before: document.querySelector('.page-size-control'),
   names: { defenders: DEFENDER_FACTIONS, invaders: INVADER_FACTIONS },
-  onPlayer: name => {
-    const input = document.getElementById('search');
-    input.value = name;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
+  sound: playUiSound,
+  onPlayer: (id, name) => {
+    const player = current.players.find(item => String(item.id) === String(id)) || current.players.find(item => item.name === name);
+    if (player) openPlayer(player.id);
   }
 });
 </script>
