@@ -1,5 +1,5 @@
 {
- "updated": 1796778091911,
+ "updated": 1796781730566,
  "quests": [
   {
    "id": 20,
@@ -29,7 +29,7 @@
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 46
+   "completions": 47
   },
   {
    "id": 11,
@@ -59,7 +59,7 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 14
+   "completions": 15
   },
   {
    "id": 23,
