@@ -1,5 +1,5 @@
 {
- "updated": 1796839295120,
+ "updated": 1796842923388,
  "quests": [
   {
    "id": 20,
@@ -24,7 +24,7 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 49
+   "completions": 50
   },
   {
    "id": 15,
@@ -44,7 +44,7 @@
   {
    "id": 8,
    "name": "Kills without dying",
-   "completions": 27
+   "completions": 28
   },
   {
    "id": 24,
