@@ -3,8 +3,11 @@ const ROOT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv
 const DOCS = ROOT + '/docs', SNAPS = ROOT + '/snapshots', OUT = DOCS + '/leaderboard';
 const nowArg = process.argv.indexOf('--now');
 
-const TOP_N = 10, TOP_WEAPON = 5, TOP_LIST = 10;
-const METRICS = ['kills', 'score', 'waves', 'wins', 'quests', 'bosses', 'finals', 'headshots', 'chests', 'points'];
+const TOP_N = 10, TOP_WEAPON = 5, TOP_LIST = 10, TOP_PODIUM = 3;
+const VERSION = 2; // bump to force closed months to be rebuilt from snapshots
+const COUNTERS = ['kills', 'score', 'deaths', 'headshots', 'shielding', 'crowd', 'recruits', 'waves', 'wins', 'quests', 'points', 'bosses', 'finals',
+  'chests', 'chestsOpened', 'silver', 'boxes', 'anvils', 'refills', 'wardrobes', 'commands', 'animations', 'slain', 'slainTraitor', 'slainAnti', 'cavmelee', 'cavranged'];
+const METRICS = [...COUNTERS.filter(k => k !== 'cavmelee' && k !== 'cavranged'), 'cav'];
 const WEAPONS = ['w1h', 'w2h', 'pole', 'spear', 'bow', 'xbow', 'throw', 'firearm', 'magic', 'other'];
 const CHAMP_METRICS = ['kills', 'score', 'quests', 'waves', 'wins'];
 
@@ -22,6 +25,13 @@ function top(rows, key, n) {
   return rows.filter(r => r[key] > 0).sort((a, b) => b[key] - a[key] || String(a.name).localeCompare(String(b.name))).slice(0, n)
     .map(r => ({ id: r.id, name: r.name, v: r[key] }));
 }
+// Top 3 places; players tied on a place all get listed (so 3rd place can have several names)
+function podium(list, value) {
+  const s = list.filter(r => value(r) > 0);
+  const cut = s.length >= TOP_PODIUM ? value(s[TOP_PODIUM - 1]) : 0;
+  return s.filter(r => value(r) >= cut).slice(0, TOP_N).map(r => ({ id: r.id, name: r.name, v: value(r), r: 1 + s.filter(o => value(o) > value(r)).length }));
+}
+const sortedBy = (rows, key) => rows.filter(r => r[key] > 0).sort((a, b) => b[key] - a[key] || String(a.name).localeCompare(String(b.name)));
 const rankMap = (obj, names, n) => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, n)
   .map(([id, v]) => ({ id: +id, name: (names && names[id]) || null, v }));
 
@@ -31,7 +41,8 @@ function summarize(baseRows, endRows, baseSp, endSp, names) {
   for (const r of endRows) {
     const b = base.get(r.id) || {};
     const d = { id: r.id, name: r.name, fac: { as: {}, vs: {} } };
-    for (const k of [...METRICS, ...WEAPONS]) d[k] = pos((r[k] || 0) - (b[k] || 0));
+    for (const k of [...COUNTERS, ...WEAPONS]) d[k] = pos((r[k] || 0) - (b[k] || 0));
+    d.cav = d.cavmelee + d.cavranged;
     for (const side of ['as', 'vs']) for (const [fid, o] of Object.entries((r.fac && r.fac[side]) || {})) {
       const bo = (b.fac && b.fac[side] && b.fac[side][fid]) || {};
       const kills = pos((o.kills || 0) - (bo.kills || 0)), wins = pos((o.wins || 0) - (bo.wins || 0));
@@ -43,7 +54,12 @@ function summarize(baseRows, endRows, baseSp, endSp, names) {
   const sp = { h: {}, n: {}, m: {} };
   for (const [pid, e] of Object.entries(endSp || {})) for (const kind of ['h', 'n', 'm']) {
     const baseKind = (baseSp && baseSp[pid] && baseSp[pid][kind]) || {};
-    for (const [key, v] of Object.entries(e[kind] || {})) sp[kind][key] = (sp[kind][key] || 0) + pos(v - (baseKind[key] || 0));
+    for (const [key, v] of Object.entries(e[kind] || {})) {
+      const dv = pos(v - (baseKind[key] || 0));
+      // A map is played once per game, but every participant gets a play. Summing would count each game once per player,
+      // so for maps take the most plays by any single player: a lower bound on how many games were played there.
+      sp[kind][key] = kind === 'm' ? Math.max(sp.m[key] || 0, dv) : (sp[kind][key] || 0) + dv;
+    }
   }
   const faction = (side) => {
     const t = {};
@@ -52,16 +68,24 @@ function summarize(baseRows, endRows, baseSp, endSp, names) {
   };
   const weapons = {}; for (const w of WEAPONS) weapons[w] = top(rows, w, TOP_WEAPON);
   const players = {}; for (const m of METRICS) players[m] = top(rows, m, TOP_N);
+  // Games won: each won game has one invader faction, so games against different factions never overlap. Per faction take
+  // the most wins by any single player (a lower bound on that faction's won games) and add the factions up.
+  const bestWins = {};
+  for (const r of rows) for (const [fid, o] of Object.entries(r.fac.vs)) bestWins[fid] = Math.max(bestWins[fid] || 0, o.wins);
+  const sumOf = (o) => Object.values(o).reduce((a, v) => a + v, 0);
+  const champs = Object.fromEntries(CHAMP_METRICS.map(m => [m, podium(sortedBy(rows, m), r => r[m])]));
   return {
     totals: { kills: sum('kills'), waves: sum('waves'), wins: sum('wins'), quests: sum('quests'), bosses: sum('bosses'), finals: sum('finals'),
-      chests: sum('chests'), headshots: sum('headshots'), score: sum('score'), active_players: rows.length },
+      chests: sum('chests'), headshots: sum('headshots'), score: sum('score'), active_players: rows.length,
+      games_won: sumOf(bestWins), maps_played: sumOf(sp.m) },
+    champs,
     players, weapons,
     maps: rankMap(sp.m, names && names.m, TOP_LIST), heroes: rankMap(sp.h, names && names.h, TOP_LIST), units: rankMap(sp.n, names && names.n, TOP_LIST),
     defenders: faction('as'), invaders: faction('vs'),
   };
 }
 
-const champsOf = (body) => Object.fromEntries(CHAMP_METRICS.map(m => { const t = body.players[m][0]; return [m, t ? { id: t.id, name: t.name, v: t.v } : null]; }));
+const champsOf = (body) => body.champs || Object.fromEntries(CHAMP_METRICS.map(m => [m, podium(body.players[m] || [], r => r.v)]));
 
 function main() {
   const cur = readJson(DOCS + '/stats.json'), curSpawns = readJson(DOCS + '/spawns.json');
@@ -74,31 +98,32 @@ function main() {
 
   function month(start, end, id) {
     const closed = end <= now, file = `${OUT}/month-${id}.json`;
-    if (closed && fs.existsSync(file)) {
-      const old = readJson(file);
-      if (old && old.closed) return { id, start, end, closed, complete: old.complete, champs: champsOf(old) };
-    }
+    const old = closed && fs.existsSync(file) ? readJson(file) : null;
+    const kept = old && old.closed ? { id, start, end, closed, complete: old.complete, champs: champsOf(old) } : null;
+    if (kept && old.v === VERSION) return kept;
+    // a closed month written by an older version is rebuilt from snapshots; if they are gone, keep what we have
+    const fail = () => kept;
     let baseRows = [], baseSp = {}, baseTime = since, complete;
     const before = days.filter(x => x <= start);
     if (before.length) {
       const bd = before[before.length - 1], snap = load(bd);
-      if (!snap || !Array.isArray(snap.players)) return null;
+      if (!snap || !Array.isArray(snap.players)) return fail();
       baseRows = snap.players; baseSp = snap.spawns || {}; baseTime = snap.time; complete = bd === start;
     } else if (sinceDay >= start) {
       complete = since <= start;
     } else {
       const after = days.find(x => x > start), snap = after !== undefined && load(after);
-      if (!snap) return null;
+      if (!snap) return fail();
       baseRows = snap.players; baseSp = snap.spawns || {}; baseTime = snap.time; complete = false;
     }
     let endRows, endSp, endTime;
     if (closed) {
       const ed = days.find(x => x >= end), snap = ed !== undefined && load(ed);
-      if (!snap || !Array.isArray(snap.players)) return null;
+      if (!snap || !Array.isArray(snap.players)) return fail();
       endRows = snap.players; endSp = snap.spawns || {}; endTime = snap.time; complete = complete && ed === end;
     } else { endRows = cur.players; endSp = curSpawns.players; endTime = cur.updated; }
 
-    const body = { id, start, end, closed, complete, data_from: baseTime, data_to: endTime, generated: now,
+    const body = { v: VERSION, id, start, end, closed, complete, data_from: baseTime, data_to: endTime, generated: now,
       ...summarize(baseRows, endRows, baseSp, endSp, curSpawns.names) };
     fs.writeFileSync(file, JSON.stringify(body));
     return { id, start, end, closed, complete, champs: champsOf(body) };
@@ -113,9 +138,7 @@ function main() {
   }
   index.sort((a, b) => b.start - a.start);
 
-  const titles = {};
-  for (const m of index) if (m.closed && m.champs.kills) { const c = m.champs.kills; (titles[c.id] ||= { id: c.id, name: c.name, n: 0 }).n++; }
-  fs.writeFileSync(OUT + '/index.json', JSON.stringify({ updated: now, since, months: index, titles: Object.values(titles).sort((a, b) => b.n - a.n).slice(0, 10) }));
+  fs.writeFileSync(OUT + '/index.json', JSON.stringify({ updated: now, since, months: index }));
   console.log(`leaderboard: ${index.length} month(s) → ${OUT}`);
 }
 main();
