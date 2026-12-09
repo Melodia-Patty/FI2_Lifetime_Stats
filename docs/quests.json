@@ -1,5 +1,5 @@
 {
- "updated": 1796842923388,
+ "updated": 1796846504950,
  "quests": [
   {
    "id": 20,
@@ -9,17 +9,17 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 52
+   "completions": 53
+  },
+  {
+   "id": 1,
+   "name": "Kill bots",
+   "completions": 51
   },
   {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
    "completions": 51
-  },
-  {
-   "id": 1,
-   "name": "Kill bots",
-   "completions": 50
   },
   {
    "id": 3,
@@ -94,7 +94,7 @@
   {
    "id": 14,
    "name": "Slay end-game bosses",
-   "completions": 2
+   "completions": 3
   },
   {
    "id": 7,
