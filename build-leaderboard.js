@@ -4,12 +4,15 @@ const DOCS = ROOT + '/docs', SNAPS = ROOT + '/snapshots', OUT = DOCS + '/leaderb
 const nowArg = process.argv.indexOf('--now');
 
 const TOP_N = 10, TOP_WEAPON = 5, TOP_LIST = 10, TOP_PODIUM = 3;
-const VERSION = 2; // bump to force closed months to be rebuilt from snapshots
-const COUNTERS = ['kills', 'score', 'deaths', 'headshots', 'shielding', 'crowd', 'recruits', 'waves', 'wins', 'quests', 'points', 'bosses', 'finals',
-  'chests', 'chestsOpened', 'silver', 'boxes', 'anvils', 'refills', 'wardrobes', 'commands', 'animations', 'slain', 'slainTraitor', 'slainAnti', 'cavmelee', 'cavranged'];
-const METRICS = [...COUNTERS.filter(k => k !== 'cavmelee' && k !== 'cavranged'), 'cav'];
+const VERSION = 3; 
+const COUNTERS = ['kills', 'score', 'headshots', 'shielding', 'crowd', 'recruits', 'waves', 'wins', 'quests', 'points', 'bosses', 'finals',
+  'chests', 'chestsOpened', 'silver', 'boxes', 'commands', 'animations', 'runs250', 'runs500', 'runs1000', 'cavmelee', 'cavranged'];
+const DERIVED = ['melee', 'ranged', 'cav'];
+const METRICS = [...COUNTERS.filter(k => k !== 'cavmelee' && k !== 'cavranged'), ...DERIVED];
+
+const MELEE_KEYS = ['w1h', 'w2h', 'pole', 'spear', 'other'], RANGED_KEYS = ['throw', 'bow', 'xbow', 'firearm', 'magic'];
 const WEAPONS = ['w1h', 'w2h', 'pole', 'spear', 'bow', 'xbow', 'throw', 'firearm', 'magic', 'other'];
-const CHAMP_METRICS = ['kills', 'score', 'quests', 'waves', 'wins'];
+const CHAMP_METRICS = ['kills', 'score', 'quests', 'waves'];
 
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const utcDay = (t) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
@@ -25,7 +28,7 @@ function top(rows, key, n) {
   return rows.filter(r => r[key] > 0).sort((a, b) => b[key] - a[key] || String(a.name).localeCompare(String(b.name))).slice(0, n)
     .map(r => ({ id: r.id, name: r.name, v: r[key] }));
 }
-// Top 3 places; players tied on a place all get listed (so 3rd place can have several names)
+
 function podium(list, value) {
   const s = list.filter(r => value(r) > 0);
   const cut = s.length >= TOP_PODIUM ? value(s[TOP_PODIUM - 1]) : 0;
@@ -35,7 +38,10 @@ const sortedBy = (rows, key) => rows.filter(r => r[key] > 0).sort((a, b) => b[ke
 const rankMap = (obj, names, n) => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, n)
   .map(([id, v]) => ({ id: +id, name: (names && names[id]) || null, v }));
 
-function summarize(baseRows, endRows, baseSp, endSp, names) {
+
+const diffGames = (end, base) => Object.fromEntries(Object.entries(end || {}).map(([k, v]) => [k, pos(v - ((base || {})[k] || 0))]).filter(([, v]) => v > 0));
+
+function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames) {
   const base = new Map((baseRows || []).map(r => [r.id, r]));
   const rows = [];
   for (const r of endRows) {
@@ -43,6 +49,8 @@ function summarize(baseRows, endRows, baseSp, endSp, names) {
     const d = { id: r.id, name: r.name, fac: { as: {}, vs: {} } };
     for (const k of [...COUNTERS, ...WEAPONS]) d[k] = pos((r[k] || 0) - (b[k] || 0));
     d.cav = d.cavmelee + d.cavranged;
+    d.melee = pos(MELEE_KEYS.reduce((a, k) => a + d[k], 0) - d.cavmelee);
+    d.ranged = pos(RANGED_KEYS.reduce((a, k) => a + d[k], 0) - d.cavranged);
     for (const side of ['as', 'vs']) for (const [fid, o] of Object.entries((r.fac && r.fac[side]) || {})) {
       const bo = (b.fac && b.fac[side] && b.fac[side][fid]) || {};
       const kills = pos((o.kills || 0) - (bo.kills || 0)), wins = pos((o.wins || 0) - (bo.wins || 0));
@@ -56,8 +64,7 @@ function summarize(baseRows, endRows, baseSp, endSp, names) {
     const baseKind = (baseSp && baseSp[pid] && baseSp[pid][kind]) || {};
     for (const [key, v] of Object.entries(e[kind] || {})) {
       const dv = pos(v - (baseKind[key] || 0));
-      // A map is played once per game, but every participant gets a play. Summing would count each game once per player,
-      // so for maps take the most plays by any single player: a lower bound on how many games were played there.
+
       sp[kind][key] = kind === 'm' ? Math.max(sp.m[key] || 0, dv) : (sp[kind][key] || 0) + dv;
     }
   }
@@ -68,8 +75,10 @@ function summarize(baseRows, endRows, baseSp, endSp, names) {
   };
   const weapons = {}; for (const w of WEAPONS) weapons[w] = top(rows, w, TOP_WEAPON);
   const players = {}; for (const m of METRICS) players[m] = top(rows, m, TOP_N);
-  // Games won: each won game has one invader faction, so games against different factions never overlap. Per faction take
-  // the most wins by any single player (a lower bound on that faction's won games) and add the factions up.
+
+  const exPlayed = diffGames(endGames && endGames.played, baseGames && baseGames.played);
+  const exWon = diffGames(endGames && endGames.won, baseGames && baseGames.won);
+  for (const [scene, v] of Object.entries(exPlayed)) sp.m[scene] = Math.max(sp.m[scene] || 0, v);
   const bestWins = {};
   for (const r of rows) for (const [fid, o] of Object.entries(r.fac.vs)) bestWins[fid] = Math.max(bestWins[fid] || 0, o.wins);
   const sumOf = (o) => Object.values(o).reduce((a, v) => a + v, 0);
@@ -77,7 +86,7 @@ function summarize(baseRows, endRows, baseSp, endSp, names) {
   return {
     totals: { kills: sum('kills'), waves: sum('waves'), wins: sum('wins'), quests: sum('quests'), bosses: sum('bosses'), finals: sum('finals'),
       chests: sum('chests'), headshots: sum('headshots'), score: sum('score'), active_players: rows.length,
-      games_won: sumOf(bestWins), maps_played: sumOf(sp.m) },
+      games_won: Math.max(sumOf(bestWins), sumOf(exWon)), maps_played: sumOf(sp.m) },
     champs,
     players, weapons,
     maps: rankMap(sp.m, names && names.m, TOP_LIST), heroes: rankMap(sp.h, names && names.h, TOP_LIST), units: rankMap(sp.n, names && names.n, TOP_LIST),
@@ -101,30 +110,30 @@ function main() {
     const old = closed && fs.existsSync(file) ? readJson(file) : null;
     const kept = old && old.closed ? { id, start, end, closed, complete: old.complete, champs: champsOf(old) } : null;
     if (kept && old.v === VERSION) return kept;
-    // a closed month written by an older version is rebuilt from snapshots; if they are gone, keep what we have
+
     const fail = () => kept;
-    let baseRows = [], baseSp = {}, baseTime = since, complete;
+    let baseRows = [], baseSp = {}, baseGames = {}, baseTime = since, complete;
     const before = days.filter(x => x <= start);
     if (before.length) {
       const bd = before[before.length - 1], snap = load(bd);
       if (!snap || !Array.isArray(snap.players)) return fail();
-      baseRows = snap.players; baseSp = snap.spawns || {}; baseTime = snap.time; complete = bd === start;
+      baseRows = snap.players; baseSp = snap.spawns || {}; baseGames = snap.games || {}; baseTime = snap.time; complete = bd === start;
     } else if (sinceDay >= start) {
       complete = since <= start;
     } else {
       const after = days.find(x => x > start), snap = after !== undefined && load(after);
       if (!snap) return fail();
-      baseRows = snap.players; baseSp = snap.spawns || {}; baseTime = snap.time; complete = false;
+      baseRows = snap.players; baseSp = snap.spawns || {}; baseGames = snap.games || {}; baseTime = snap.time; complete = false;
     }
-    let endRows, endSp, endTime;
+    let endRows, endSp, endGames, endTime;
     if (closed) {
       const ed = days.find(x => x >= end), snap = ed !== undefined && load(ed);
       if (!snap || !Array.isArray(snap.players)) return fail();
-      endRows = snap.players; endSp = snap.spawns || {}; endTime = snap.time; complete = complete && ed === end;
-    } else { endRows = cur.players; endSp = curSpawns.players; endTime = cur.updated; }
+      endRows = snap.players; endSp = snap.spawns || {}; endGames = snap.games || {}; endTime = snap.time; complete = complete && ed === end;
+    } else { endRows = cur.players; endSp = curSpawns.players; endGames = cur.games || {}; endTime = cur.updated; }
 
     const body = { v: VERSION, id, start, end, closed, complete, data_from: baseTime, data_to: endTime, generated: now,
-      ...summarize(baseRows, endRows, baseSp, endSp, curSpawns.names) };
+      ...summarize(baseRows, endRows, baseSp, endSp, curSpawns.names, baseGames, endGames) };
     fs.writeFileSync(file, JSON.stringify(body));
     return { id, start, end, closed, complete, champs: champsOf(body) };
   }
