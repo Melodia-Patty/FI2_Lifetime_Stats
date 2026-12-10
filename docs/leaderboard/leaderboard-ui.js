@@ -1,12 +1,21 @@
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 const GROUPS = [
-  ['Combat', [['kills', 'Kills'], ['score', 'Score'], ['deaths', 'Deaths'], ['headshots', 'Headshots'], ['shielding', 'Shielding'], ['crowd', 'Crowd kills'], ['recruits', 'Low tier kills'], ['cav', 'Cavalry kills']]],
-  ['Progress', [['waves', 'Waves'], ['wins', 'Wins'], ['quests', 'Quests'], ['points', 'Top points'], ['bosses', 'Bosses'], ['finals', 'End bosses']]],
-  ['Loot and support', [['chests', 'Leg chests'], ['chestsOpened', 'Regular chests'], ['silver', 'Wizard buffs'], ['boxes', 'Lootboxes'], ['anvils', 'Anvils'], ['refills', 'Refills'], ['wardrobes', 'Wardrobes'], ['commands', 'Commands'], ['animations', 'Animations']]],
-  ['PVP', [['slain', 'PVP kills'], ['slainTraitor', 'Traitor kills'], ['slainAnti', 'Anti kills']]],
+  ['Combat', [
+    { t: 'Kills', modes: [['kills', 'All'], ['melee', 'Melee'], ['ranged', 'Ranged'], ['cav', 'Cav'], ['recruits', 'Low tier'], ['headshots', 'Headshots']] },
+    { t: 'Score', modes: [['score', 'Score']] },
+    { t: 'No-death runs', modes: [['runs250', '250'], ['runs500', '500'], ['runs1000', '1000']] },
+    { t: 'Crowd Event Kills', modes: [['crowd', 'Crowd']] }]],
+  ['Progress', [
+    { t: 'Waves', modes: [['waves', 'Waves']] }, { t: 'Wins', modes: [['wins', 'Wins']] }, { t: 'Quests', modes: [['quests', 'Quests']] },
+    { t: 'Top points', modes: [['points', 'Points']] }, { t: 'Bosses', modes: [['bosses', 'Bosses']] }, { t: 'End bosses', modes: [['finals', 'End bosses']] }]],
+  ['Loot and activity', [
+    { t: 'Chests', modes: [['chests', 'Leg'], ['chestsOpened', 'Regular']] },
+    { t: 'Lootboxes', modes: [['boxes', 'Lootboxes']] }, { t: 'Commands', modes: [['commands', 'Commands']] }, { t: 'Animations', modes: [['animations', 'Animations']] }]],
 ];
 const WEAPONS = { w1h: 'One-handed', w2h: 'Two-handed', pole: 'Polearms', spear: 'Spears', bow: 'Bows', xbow: 'Crossbows', throw: 'Throwing', firearm: 'Firearms', magic: 'Magic', other: 'Other' };
-const CHAMPS = { kills: 'Kills', score: 'Score', quests: 'Quests', waves: 'Waves', wins: 'Wins' };
+const EXTRA_WEAPON_CARDS = [['shielding', 'Shielding'], ['silver', 'Wizard Buffs']];
+const CHAMPS = { kills: 'Kills', score: 'Score', quests: 'Quests', waves: 'Waves' };
 const TILES = [['games_won', 'Games won', 1], ['maps_played', 'Maps played', 1], ['waves', 'Player waves'], ['kills', 'Bots killed'], ['bosses', 'Bosses slain'], ['finals', 'End bosses'], ['quests', 'Quests done'], ['active_players', 'Active players']];
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ');
@@ -14,7 +23,7 @@ const monthName = (id) => `${MONTHS[+id.slice(5) - 1]} ${id.slice(0, 4)}`;
 const day = (t) => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCFullYear()}`; };
 const safeUrl = (u) => (/^https:\/\/www\.youtube\.com\//.test(u || '') ? u : null);
 
-// Display text: no emoji, no "UTC", no organiser remarks, no arrows after link labels
+
 const tidy = (s) => String(s ?? '')
   .replace(/\s*\([^()]*\borgani[sz]ers?\b[^()]*\)/gi, '')
   .replace(/\s*\bUTC\b/gi, '')
@@ -36,11 +45,15 @@ function el(tag, props = {}, ...kids) {
 }
 
 const CSS = `
-.lb-tools{display:flex;align-items:stretch;gap:10px;margin-left:auto}
+.lb-tools{display:flex;align-items:center;gap:12px;margin-left:auto}
 .lb-tools .page-size-control{margin-left:0}
-.lb-btn{display:inline-flex;align-items:center;justify-content:center;padding:5px 14px;font:inherit;font-weight:500;color:var(--text,#f0f0e7);background:rgba(8,11,8,.7);border:1px solid #354033;border-radius:8px;cursor:pointer;white-space:nowrap;transition:border-color .16s,background .16s}
-.lb-btn:hover{border-color:rgba(216,185,111,.54);background:#0a0d0a}
-@media(max-width:760px){.lb-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;grid-column:1/-1;width:100%;margin-left:0}.lb-btn{padding:6px 8px;font-size:11px}}
+.lb-btn{display:inline-flex;align-items:center;gap:8px;min-height:37px;padding:8px 14px 8px 11px;font:inherit;color:#758070;background:rgba(8,11,8,.7);border:1px solid #354033;border-radius:8px;cursor:pointer;white-space:nowrap;transition:border-color .16s,background .16s,color .16s}
+.lb-btn svg{width:16px;height:16px;flex:none;color:#7e8877;transition:color .16s}
+.lb-btn:hover{border-color:rgba(216,185,111,.54);color:#a3ad9c}
+.lb-btn:hover svg{color:#a3ad9c}
+.lb-btn:focus-visible{outline:1px solid rgba(216,185,111,.36);outline-offset:1px}
+@media(max-width:1250px){.lb-tools{gap:9px}.lb-tools .page-size-control label{font-size:12px}}
+@media(max-width:760px){.lb-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;grid-column:1/-1;width:100%;margin-left:0}.lb-btn{justify-content:center;min-height:34px;padding:6px 8px;font-size:12px}}
 
 .lb-modal .hm-dialog{height:min(92vh,800px)}
 @media(max-width:760px){.lb-modal .hm-dialog{height:100%}}
@@ -86,13 +99,34 @@ button.lb-n:hover{color:#fff5d7;text-decoration:underline}
 .lb-tot b{display:block;margin-bottom:2px;font:700 26px/1.1 var(--display,inherit);color:#fff1c4;font-variant-numeric:tabular-nums}
 .lb-tot+.lb-muted{margin-top:6px;margin-bottom:16px}
 
-.lb-month{margin:12px 0 0;padding:12px 14px 6px}
-.lb-month.live{border-color:rgba(216,185,111,.55);background:linear-gradient(90deg,rgba(216,185,111,.18),rgba(216,185,111,.05))}
-.lb-month-t{margin:0 0 4px;font:700 22px/1.1 var(--display,inherit);letter-spacing:.015em;color:#fff1c4}
-.lb-month.live .lb-month-t{color:var(--accent-bright,#f0d58e)}
-.lb-month-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 18px}
-.lb-pod h5{margin:8px 0 0;padding-bottom:3px;font:700 16px/1.25 var(--display,inherit);color:var(--accent-bright,#f0d58e);border-bottom:1px solid rgba(155,163,145,.14)}
-.lb-pod .lb-list li{padding:5px 8px}
+.lb-seg{display:inline-flex;gap:2px;padding:2px;background:#0a0c0a;border:1px solid #242920;border-radius:8px}
+.lb-seg button,.lb-modes button{padding:3px 10px;font:600 12px var(--display,inherit);letter-spacing:.04em;color:var(--dim,#9ba391);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:color .16s,background .16s,border-color .16s}
+.lb-seg button:hover,.lb-modes button:hover{color:var(--accent-bright,#f0d58e)}
+.lb-seg button.on,.lb-modes button.on{color:#fff5d8;background:rgba(216,185,111,.14);border-color:rgba(216,185,111,.4)}
+.lb-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:14px 0 -8px;color:var(--dim,#9ba391);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.lb-modes{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 4px}
+.lb-card-h.static{cursor:default}
+
+.lb-scroll{margin-top:16px;overflow-x:auto;border:1px solid rgba(216,185,111,.28);border-radius:10px;background:rgba(0,0,0,.2)}
+.lb-hof{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.lb-hof th{padding:11px 12px;text-align:left;font:700 12px var(--display,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--accent,#d8b96f);background:linear-gradient(180deg,rgba(216,185,111,.16),rgba(216,185,111,.07));border-bottom:1px solid rgba(216,185,111,.35)}
+.lb-hof th+th,.lb-hof td+td{border-left:1px solid rgba(155,163,145,.1)}
+.lb-hof th:first-child{width:176px}
+.lb-hof th:not(:first-child){width:calc((100% - 176px) / var(--n,4))}
+.lb-hof td{padding:12px 12px;vertical-align:top;border-bottom:1px solid rgba(155,163,145,.12)}
+.lb-hof tr:last-child td{border-bottom:0}
+.lb-hof tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+.lb-hof td.lb-hm{font:700 18px/1.2 var(--display,inherit);color:#fff1c4;background:rgba(0,0,0,.18)!important}
+.lb-hof tr.live td{background:rgba(216,185,111,.1)!important}
+.lb-hof tr.live td.lb-hm{color:var(--accent-bright,#f0d58e);box-shadow:inset 3px 0 0 var(--accent,#d8b96f);background:rgba(216,185,111,.16)!important}
+.lb-hc{display:flex;align-items:baseline;gap:8px;padding:2px 0;font-size:13px;color:var(--cell,#d0d2c5)}
+.lb-hc i{width:14px;flex:none;font-style:normal;text-align:right;color:var(--dim,#9ba391);font-variant-numeric:tabular-nums}
+.lb-hc.r1{font-size:15px;padding-bottom:4px}
+.lb-hc.r1 i{color:var(--accent-bright,#f0d58e);font-weight:700}
+.lb-hc.r1 .lb-n{color:#fff5d7;font-weight:600}
+.lb-hc.r2 i,.lb-hc.r3 i{color:#b9bfae}
+.lb-hc em{flex:none;font-style:normal;font-weight:600;color:#fff5d7;font-variant-numeric:tabular-nums}
+.lb-hc.r2 em,.lb-hc.r3 em{color:#cfd3c4;font-weight:500}
 
 .lb-ev{margin:10px 0 0}
 .lb-ev[open]{border-color:rgba(216,185,111,.38)}
@@ -180,15 +214,16 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     return cache.get(f);
   };
 
-  const state = { index: null, month: null, data: null, tab: 'players', open: new Set() };
+  const state = { index: null, month: null, data: null, tab: 'players', top: 10, modes: {} };
   const lb = createModal('Server', 'Leaderboard');
   const ev = createModal('Community', 'Events');
 
-  // Leaderboard button sits right next to "Players per page", same height and look as the search field
-  const btn = el('button', { type: 'button', className: 'lb-btn', title: 'Server leaderboard', ariaLabel: 'Open server leaderboard', textContent: 'Leaderboard' });
+
+  const btn = el('button', { type: 'button', className: 'lb-btn', title: 'Server leaderboard', ariaLabel: 'Open server leaderboard' });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5v1.2A2.8 2.8 0 0 0 8 10M16 6h2.5v1.2A2.8 2.8 0 0 1 16 10M12 13v4M9 20h6M10 17h4"/></svg><span>Leaderboard</span>';
   const tools = el('div', { className: 'lb-tools' });
   before.before(tools);
-  tools.append(btn, before);
+  tools.append(before, btn);
 
   const monthSel = el('select', { ariaLabel: 'Month' });
   const tabsBox = el('div', { className: 'lb-tabs' });
@@ -211,18 +246,18 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
 
   const card = (title, content) => el('section', { className: 'lb-card' }, el('h4', { className: 'lb-card-h' }, el('span', { textContent: title })), content);
 
-  // Players tab: collapsed cards show the top 3, a click unfolds the top 10
-  function metricCard(key, label, rows) {
+
+  function modeCard(def, data) {
+    const modes = def.modes.filter(([k]) => Array.isArray(data[k]));
+    if (!modes.length) return null;
     const box = el('section', { className: 'lb-card' });
     const paint = () => {
-      const isOpen = state.open.has(key), can = rows.length > 3;
-      box.className = 'lb-card' + (isOpen ? ' open' : '');
-      const head = can
-        ? el('button', { type: 'button', className: 'lb-card-h', ariaExpanded: String(isOpen), title: isOpen ? 'Show top 3' : 'Show top 10',
-          onclick: () => { sfx('rank'); if (isOpen) state.open.delete(key); else state.open.add(key); paint(); } },
-        el('span', { textContent: label }), el('span', { className: 'lb-more', textContent: isOpen ? 'Top 3' : 'Top 10' }), el('i', { className: 'lb-chev' }))
-        : el('h4', { className: 'lb-card-h' }, el('span', { textContent: label }));
-      box.replaceChildren(head, players(rows.slice(0, isOpen ? 10 : 3)));
+      const active = modes.find(([k]) => k === state.modes[def.t]) || modes[0];
+      const head = el('h4', { className: 'lb-card-h static' }, el('span', { textContent: def.t }));
+      const chips = modes.length > 1 ? el('div', { className: 'lb-modes' }, modes.map(([k, n]) =>
+        el('button', { type: 'button', textContent: n, className: k === active[0] ? 'on' : '', onclick: () => { if (k === active[0]) return; sfx('table'); state.modes[def.t] = k; paint(); } })))
+        : null;
+      box.replaceChildren(...[head, chips, players(data[active[0]].slice(0, state.top))].filter(Boolean));
     };
     paint();
     return box;
@@ -261,23 +296,24 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
 
   function render() {
     renderTabs();
-    if (state.tab === 'hall') { lb.note.textContent = 'Top 3 of each month - players with equal values share a place.'; lb.body.replaceChildren(...hall()); lb.body.scrollTop = 0; return; }
+    if (state.tab === 'hall') { lb.note.textContent = 'Top 3 of each month - players with equal values share a place'; lb.body.replaceChildren(...hall()); lb.body.scrollTop = 0; return; }
     const d = state.data;
     if (!d) return;
     const from = Math.max(d.start || d.data_from, (state.index && state.index.since) || 0);
     const to = d.closed && Number.isFinite(d.end) ? d.end - 86400000 : d.data_to;
-    lb.note.textContent = `${monthName(d.id)}: data from ${day(from)} to ${day(to)}` + (d.closed ? '' : ' - still counting') + (d.complete ? '' : ' - partial month as tracking started later') + '.';
+    lb.note.textContent = `${monthName(d.id)}: data from ${day(from)} to ${day(to)}` + (d.closed ? '' : ' - still counting') + (d.complete ? '' : ' - partial month as tracking started later');
     const t = d.totals, out = [];
     if (state.tab === 'players') {
-      for (const [group, metrics] of GROUPS) {
-        const cards = metrics.filter(([k]) => Array.isArray(d.players[k])).map(([k, n]) => metricCard(k, n, d.players[k]));
+      out.push(el('div', { className: 'lb-bar' }, 'Show', el('div', { className: 'lb-seg' }, [3, 10].map((n) =>
+        el('button', { type: 'button', textContent: `Top ${n}`, className: state.top === n ? 'on' : '', onclick: () => { if (state.top === n) return; sfx('table'); state.top = n; render(); } })))));
+      for (const [group, defs] of GROUPS) {
+        const cards = defs.map((def) => modeCard(def, d.players)).filter(Boolean);
         if (cards.length) out.push(el('h3', { className: 'lb-h', textContent: group }), el('div', { className: 'lb-grid' }, cards));
       }
     } else if (state.tab === 'server') {
       const named = (r) => r.name || `#${r.id}`;
       out.push(el('div', { className: 'lb-tot' }, TILES.filter(([k]) => t[k] != null)
         .map(([k, n, est]) => el('div', { title: est ? 'Counted once per game, estimated from player records' : '' }, el('b', { textContent: fmt(t[k]) }), n))));
-      out.push(el('p', { className: 'lb-muted', textContent: 'Games won and maps played are counted once per game and estimated from player records, so the real numbers can be slightly higher.' }));
       out.push(el('div', { className: 'lb-grid' },
         card('Maps played', list(d.maps, named, (r) => fmt(r.v))),
         card('Heroes', list(d.heroes, named, (r) => fmt(r.v))),
@@ -285,26 +321,28 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
         card('Defenders played', list(d.defenders, factionName(names.defenders), (r) => `${fmt(r.kills)} kills`)),
         card('Invasions faced', list(d.invaders, factionName(names.invaders), (r) => `${fmt(r.kills)} kills`))));
     } else {
-      out.push(el('div', { className: 'lb-grid' }, Object.entries(WEAPONS).map(([k, n]) => card(n, players(d.weapons[k] || [])))));
+      out.push(el('div', { className: 'lb-grid' }, [
+        ...Object.entries(WEAPONS).map(([k, n]) => card(n, players(d.weapons[k] || []))),
+        ...EXTRA_WEAPON_CARDS.filter(([k]) => Array.isArray(d.players[k])).map(([k, n]) => card(n, players(d.players[k].slice(0, 5))))]));
     }
     lb.body.replaceChildren(...out);
     lb.body.scrollTop = 0;
   }
 
-  // Hall of Fame: top 3 (ties included) per month, the month still in progress is highlighted
+
   function hall() {
     const podium = (v) => {
       const rows = (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
       return rows.map((r) => ({ ...r, r: r.r || 1 + rows.filter((o) => o.v > r.v).length }));
     };
-    return state.index.months.map((m) => el('section', { className: 'lb-month' + (m.closed ? '' : ' live'), title: m.closed ? '' : 'Month in progress', ariaLabel: monthName(m.id) + (m.closed ? '' : ' (in progress)') },
-      el('h4', { className: 'lb-month-t', textContent: monthName(m.id) }),
-      el('div', { className: 'lb-month-g' }, Object.entries(CHAMPS).map(([k, n]) => {
-        const rows = podium(m.champs && m.champs[k]);
-        return el('div', { className: 'lb-pod' }, el('h5', { textContent: n }), el('ol', { className: 'lb-list' }, rows.length
-          ? rows.map((r) => el('li', { className: r.r <= 3 ? 'top' : '' }, el('i', { textContent: r.r }), nameCell(r, true), el('em', { textContent: fmt(r.v) })))
-          : el('li', {}, el('span', { className: 'lb-n', textContent: '-' }))));
-      }))));
+    const cell = (v) => {
+      const rows = podium(v);
+      return el('td', {}, rows.length ? rows.map((r) => el('div', { className: `lb-hc r${Math.min(r.r, 3)}` }, el('i', { textContent: r.r }), nameCell(r, true), el('em', { textContent: fmt(r.v) }))) : '-');
+    };
+    return [el('div', { className: 'lb-scroll' }, el('table', { className: 'lb-hof', style: `--n:${Object.keys(CHAMPS).length}` },
+      el('thead', {}, el('tr', {}, el('th', { textContent: 'Month' }), ...Object.values(CHAMPS).map((n) => el('th', { textContent: n })))),
+      el('tbody', {}, state.index.months.map((m) => el('tr', { className: m.closed ? '' : 'live', title: m.closed ? '' : 'Month in progress' },
+        el('td', { className: 'lb-hm', textContent: monthName(m.id) }), ...Object.keys(CHAMPS).map((k) => cell(m.champs && m.champs[k])))))))];
   }
 
   const search = el('input', { type: 'search', className: 'lb-input', placeholder: 'Search a player or an event...', ariaLabel: 'Search events' });
@@ -317,7 +355,7 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
       ev.body.replaceChildren(el('p', { className: 'lb-muted', textContent: 'Loading…' }));
       try {
         const raw = await get('events.json');
-        evData = { halls: raw.halls.map(normalizeEvent), events: raw.events.map(normalizeEvent) };
+        evData = { halls: [], events: raw.events.map(normalizeEvent) };
       } catch { ev.body.replaceChildren(el('p', { className: 'lb-muted', textContent: 'Events are not available yet.' })); return; }
     }
     renderEvents();
@@ -380,7 +418,7 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     const query = search.value.trim().toLowerCase();
     const all = [...evData.halls, ...[...evData.events].sort((a, b) => b.date.localeCompare(a.date))];
     const items = query ? all.filter((e) => [e.title, e.by, e.rules, ...e.lines.map((l) => l.x)].join('\n').toLowerCase().includes(query)) : all;
-    let note = 'During certain events, various statistics were tracked and added to the "Hall of Heroes" on Discord; here is the full list.';
+    let note = 'During certain events, various statistics were tracked and added to the "Hall of Heroes" on Discord';
     if (query) {
       note = `${items.length} matching ${items.length === 1 ? 'entry' : 'entries'}`;
       if (query.length >= 3) {
@@ -388,13 +426,21 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
         for (const e of items) for (const l of e.lines) if (c[l.t] !== undefined && l.x.toLowerCase().includes(query)) c[l.t]++;
         note += ` - podium finishes: 1st ${c.p1}, 2nd ${c.p2}, 3rd ${c.p3}`;
       }
-      note += '.';
     }
     ev.note.textContent = note;
     ev.body.replaceChildren(...(items.length ? items.map((e) => eventCard(e, query, Boolean(query) && items.length <= 8)) : [el('p', { className: 'lb-muted', textContent: 'Nothing found.' })]));
   }
 
   search.addEventListener('input', () => { if (evData) renderEvents(); });
+
+  const syncBtn = () => {
+    const input = document.getElementById('search');
+    if (!input || !input.offsetHeight) return;
+    btn.style.height = btn.style.minHeight = `${input.offsetHeight}px`;
+    btn.style.fontSize = getComputedStyle(input).fontSize;
+  };
+  syncBtn();
+  addEventListener('resize', syncBtn);
   btn.onclick = openLb;
   evBtn.onclick = openEvents;
 }
