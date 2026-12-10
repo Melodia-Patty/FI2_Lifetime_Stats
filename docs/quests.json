@@ -1,5 +1,5 @@
 {
- "updated": 1796940099394,
+ "updated": 1796943698353,
  "quests": [
   {
    "id": 20,
@@ -82,14 +82,14 @@
    "completions": 7
   },
   {
-   "id": 14,
-   "name": "Slay end-game bosses",
+   "id": 6,
+   "name": "Kill bots with two-handed / polearms / magic",
    "completions": 6
   },
   {
-   "id": 6,
-   "name": "Kill bots with two-handed / polearms / magic",
-   "completions": 5
+   "id": 14,
+   "name": "Slay end-game bosses",
+   "completions": 6
   },
   {
    "id": 4,
