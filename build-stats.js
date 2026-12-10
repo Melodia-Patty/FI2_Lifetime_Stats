@@ -16,6 +16,9 @@ const MAP_NAME_BASE = 3500000;
 const MAP_RANGE = 500000;
 const QUEST_BASE = 6000000;
 const QUEST_COMPLETIONS_BASE = 9000000;
+
+const GAMES_PLAYED_BASE = 12000000; 
+const GAMES_WON_BASE = 12500000; 
 const QUEST_NAMES = ['Kill bots', 'Kill bots as Recruit/Soldier', 'Hit headshots', 'Kill bots with bows / crossbows / firearms', 'Kill bots with one-handed / spears / throwing', 'Kill bots with two-handed / polearms / magic', 'Kill bots with every weapon type', 'Kills without dying', 'Kills with max 1 death', 'Beat waves', 'Win games', 'Top5 points', 'Slay bosses', 'Slay end-game bosses', 'Open leg boxes', 'Use refills / wardrobes / open chests', 'Buff allies as a wizard', 'Win as different factions', 'Beat a custom invasion', 'Beat different invasions', 'Play on different maps', 'Spawn as different heroes', 'Kill bots on Hard or Risky', 'Kill bots in nonstop mode', 'Kill bots with 1 life per wave'];
 const HERO_NAME_SHIFT_FIRST = 1079;
 const HERO_NAME_SHIFT_LAST = 1790;
@@ -118,7 +121,7 @@ function listSnapshotDays(directory) {
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory).filter(name => /^\d{4}-\d{2}-\d{2}\.json$/.test(name)).map(name => Date.parse(name.slice(0, 10))).sort((a, b) => a - b);
 }
-function updatePeriods({root, rows, spawnPlayers, since, updated, previous, previousSpawns}) {
+function updatePeriods({root, rows, spawnPlayers, since, updated, previous, previousSpawns, games}) {
   const docsDirectory = root + '/docs';
   const snapshotDirectory = root + '/snapshots';
   fs.mkdirSync(snapshotDirectory, {recursive: true});
@@ -138,7 +141,8 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
     writeJson(snapshotFile(dayStart), {
       time: usePrevious ? previous.updated : updated,
       players: numericRows(usePrevious ? previous.players : rows),
-      spawns: usePrevious && previousSpawns && previousSpawns.players ? previousSpawns.players : spawnPlayers
+      spawns: usePrevious && previousSpawns && previousSpawns.players ? previousSpawns.players : spawnPlayers,
+      games: usePrevious ? (previous.games || {played: {}, won: {}}) : games
     });
   }
   for (const day of listSnapshotDays(snapshotDirectory)) {
@@ -178,6 +182,7 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
   const maps = {};
   const mapNames = {};
   const questCompletions = QUEST_NAMES.map(() => 0);
+  const games = {played: {}, won: {}};
   for (const dump of dumps) {
     for (const [rawKey, value] of Object.entries(dump)) {
       const [id, fieldText] = rawKey.trim().split(/[ _]/);
@@ -190,6 +195,15 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
       }
       if (id === '0' && field >= QUEST_COMPLETIONS_BASE && field < QUEST_COMPLETIONS_BASE + QUEST_NAMES.length) {
         questCompletions[field - QUEST_COMPLETIONS_BASE] += Number(value) || 0;
+        continue;
+      }
+      if (id === '0' && field >= GAMES_PLAYED_BASE && field < GAMES_WON_BASE + MAP_RANGE) {
+        const won = field >= GAMES_WON_BASE;
+        const scene = field - (won ? GAMES_WON_BASE : GAMES_PLAYED_BASE);
+        if (scene >= 0 && scene < MAP_RANGE) {
+          const target = won ? games.won : games.played;
+          target[scene] = (target[scene] || 0) + (Number(value) || 0);
+        }
         continue;
       }
       if (field >= QUEST_BASE) continue;
@@ -308,10 +322,10 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
   const previousSpawns = readJson('docs/spawns.json');
   if (previous && previous.since) since = previous.since;
   const updated = Date.now();
-  fs.writeFileSync('docs/stats.json', JSON.stringify({updated, since, players: rows}));
+  fs.writeFileSync('docs/stats.json', JSON.stringify({updated, since, players: rows, games}));
   fs.writeFileSync('docs/tops.json', JSON.stringify(tops));
   const questRanking = QUEST_NAMES.map((name, index) => ({id: index + 1, name, completions: questCompletions[index]})).sort((a, b) => b.completions - a.completions || a.id - b.id);
   fs.writeFileSync('docs/quests.json', JSON.stringify({updated, quests: questRanking}, null, 1));
   fs.writeFileSync('docs/spawns.json', JSON.stringify({updated, names: spawnNames, players: spawnPlayers}));
-  updatePeriods({root: '.', rows, spawnPlayers, since, updated, previous, previousSpawns});
+  updatePeriods({root: '.', rows, spawnPlayers, since, updated, previous, previousSpawns, games});
 })();
