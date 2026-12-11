@@ -30,7 +30,7 @@ const STREAK_LINES = {
   runs1000: 'Times a streak reached 1000 kills in a row.',
   streak: 'Longest kill streak reached this month.',
 };
-const STREAK_RULE = 'Only bot kills count. A streak resets on death or when you rejoin the server, and carries over between maps.';
+const STREAK_RULE = 'Only bot kills count.';
 const WEAPONS = { w1h: 'One-handed', w2h: 'Two-handed', pole: 'Polearms', spear: 'Spears', bow: 'Bows', xbow: 'Crossbows', throw: 'Throwing', firearm: 'Firearms', magic: 'Magic', other: 'Other' };
 const EXTRA_WEAPON_CARDS = [['shielding', 'Shielding'], ['silver', 'Wizard Buffs']];
 const CHAMPS = { score: ['Score', '#f0d58e'], waves: ['Waves', '#79bfa6'], ranged: ['Ranged Kills', '#8eb3d6'], melee: ['Melee Kills', '#d98f70'], quests: ['Quests', '#a3c27c'] };
