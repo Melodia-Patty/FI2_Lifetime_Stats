@@ -1,10 +1,10 @@
 {
- "updated": 1797022907578,
+ "updated": 1797026500947,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 77
+   "completions": 78
   },
   {
    "id": 10,
@@ -22,19 +22,19 @@
    "completions": 55
   },
   {
+   "id": 3,
+   "name": "Hit headshots",
+   "completions": 52
+  },
+  {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
    "completions": 51
   },
   {
-   "id": 3,
-   "name": "Hit headshots",
-   "completions": 50
-  },
-  {
    "id": 11,
    "name": "Win games",
-   "completions": 49
+   "completions": 51
   },
   {
    "id": 8,
