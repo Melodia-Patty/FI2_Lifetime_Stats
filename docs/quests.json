@@ -1,5 +1,5 @@
 {
- "updated": 1797015698861,
+ "updated": 1797019304064,
  "quests": [
   {
    "id": 20,
@@ -19,7 +19,7 @@
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 54
+   "completions": 55
   },
   {
    "id": 2,
@@ -34,12 +34,12 @@
   {
    "id": 11,
    "name": "Win games",
-   "completions": 48
+   "completions": 49
   },
   {
    "id": 8,
    "name": "Kills without dying",
-   "completions": 31
+   "completions": 32
   },
   {
    "id": 21,
