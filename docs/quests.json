@@ -1,5 +1,5 @@
 {
- "updated": 1797008503515,
+ "updated": 1797012107121,
  "quests": [
   {
    "id": 20,
@@ -9,7 +9,7 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 60
+   "completions": 61
   },
   {
    "id": 1,
@@ -19,7 +19,7 @@
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 53
+   "completions": 54
   },
   {
    "id": 2,
@@ -37,14 +37,14 @@
    "completions": 48
   },
   {
-   "id": 21,
-   "name": "Play on different maps",
+   "id": 8,
+   "name": "Kills without dying",
    "completions": 31
   },
   {
-   "id": 8,
-   "name": "Kills without dying",
-   "completions": 30
+   "id": 21,
+   "name": "Play on different maps",
+   "completions": 31
   },
   {
    "id": 24,
@@ -59,7 +59,7 @@
   {
    "id": 12,
    "name": "Top5 points",
-   "completions": 17
+   "completions": 18
   },
   {
    "id": 13,
@@ -79,7 +79,7 @@
   {
    "id": 6,
    "name": "Kill bots with two-handed / polearms / magic",
-   "completions": 7
+   "completions": 8
   },
   {
    "id": 14,
