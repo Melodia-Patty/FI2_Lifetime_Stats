@@ -1,10 +1,10 @@
 {
- "updated": 1796947313053,
+ "updated": 1796950891231,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 76
+   "completions": 77
   },
   {
    "id": 10,
@@ -82,14 +82,14 @@
    "completions": 7
   },
   {
-   "id": 17,
-   "name": "Buff allies as a wizard",
+   "id": 14,
+   "name": "Slay end-game bosses",
    "completions": 7
   },
   {
-   "id": 14,
-   "name": "Slay end-game bosses",
-   "completions": 6
+   "id": 17,
+   "name": "Buff allies as a wizard",
+   "completions": 7
   },
   {
    "id": 4,
