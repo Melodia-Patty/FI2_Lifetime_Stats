@@ -1,5 +1,5 @@
 {
- "updated": 1797001305335,
+ "updated": 1797004916203,
  "quests": [
   {
    "id": 20,
@@ -9,12 +9,12 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 59
+   "completions": 60
   },
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 56
+   "completions": 57
   },
   {
    "id": 2,
@@ -34,7 +34,7 @@
   {
    "id": 11,
    "name": "Win games",
-   "completions": 46
+   "completions": 48
   },
   {
    "id": 21,
@@ -44,7 +44,7 @@
   {
    "id": 8,
    "name": "Kills without dying",
-   "completions": 29
+   "completions": 30
   },
   {
    "id": 24,
