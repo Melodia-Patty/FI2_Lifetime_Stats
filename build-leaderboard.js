@@ -3,8 +3,9 @@ const ROOT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv
 const DOCS = ROOT + '/docs', SNAPS = ROOT + '/snapshots', OUT = DOCS + '/leaderboard';
 const nowArg = process.argv.indexOf('--now');
 
-const TOP_N = 10, TOP_WEAPON = 5, TOP_LIST = 10, TOP_PODIUM = 3;
-const VERSION = 3; 
+const TOP_N = 10, TOP_WEAPON = 5, TOP_LIST = 10, TOP_PODIUM = 3, TOP_TIES = 15, DAY_MS = 86400000;
+const VERSION = 4;
+const FIRST_MONTH = Date.UTC(2026, 11, 1);
 const COUNTERS = ['kills', 'score', 'headshots', 'shielding', 'crowd', 'recruits', 'waves', 'wins', 'quests', 'points', 'bosses', 'finals',
   'chests', 'chestsOpened', 'silver', 'boxes', 'commands', 'animations', 'runs250', 'runs500', 'runs1000', 'cavmelee', 'cavranged'];
 const DERIVED = ['melee', 'ranged', 'cav'];
@@ -12,7 +13,7 @@ const METRICS = [...COUNTERS.filter(k => k !== 'cavmelee' && k !== 'cavranged'),
 
 const MELEE_KEYS = ['w1h', 'w2h', 'pole', 'spear', 'other'], RANGED_KEYS = ['throw', 'bow', 'xbow', 'firearm', 'magic'];
 const WEAPONS = ['w1h', 'w2h', 'pole', 'spear', 'bow', 'xbow', 'throw', 'firearm', 'magic', 'other'];
-const CHAMP_METRICS = ['kills', 'score', 'quests', 'waves'];
+const CHAMP_METRICS = ['score', 'waves', 'ranged', 'melee', 'quests'];
 
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const utcDay = (t) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
@@ -32,7 +33,7 @@ function top(rows, key, n) {
 function podium(list, value) {
   const s = list.filter(r => value(r) > 0);
   const cut = s.length >= TOP_PODIUM ? value(s[TOP_PODIUM - 1]) : 0;
-  return s.filter(r => value(r) >= cut).slice(0, TOP_N).map(r => ({ id: r.id, name: r.name, v: value(r), r: 1 + s.filter(o => value(o) > value(r)).length }));
+  return s.filter(r => value(r) >= cut).slice(0, TOP_TIES).map(r => ({ id: r.id, name: r.name, v: value(r), r: 1 + s.filter(o => value(o) > value(r)).length }));
 }
 const sortedBy = (rows, key) => rows.filter(r => r[key] > 0).sort((a, b) => b[key] - a[key] || String(a.name).localeCompare(String(b.name)));
 const rankMap = (obj, names, n) => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, n)
@@ -41,7 +42,7 @@ const rankMap = (obj, names, n) => Object.entries(obj).filter(([, v]) => v > 0).
 
 const diffGames = (end, base) => Object.fromEntries(Object.entries(end || {}).map(([k, v]) => [k, pos(v - ((base || {})[k] || 0))]).filter(([, v]) => v > 0));
 
-function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames) {
+function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames, streaks) {
   const base = new Map((baseRows || []).map(r => [r.id, r]));
   const rows = [];
   for (const r of endRows) {
@@ -75,6 +76,7 @@ function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames)
   };
   const weapons = {}; for (const w of WEAPONS) weapons[w] = top(rows, w, TOP_WEAPON);
   const players = {}; for (const m of METRICS) players[m] = top(rows, m, TOP_N);
+  players.streak = top(streaks || [], 'streak', TOP_N);
 
   const exPlayed = diffGames(endGames && endGames.played, baseGames && baseGames.played);
   const exWon = diffGames(endGames && endGames.won, baseGames && baseGames.won);
@@ -82,19 +84,21 @@ function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames)
   const bestWins = {};
   for (const r of rows) for (const [fid, o] of Object.entries(r.fac.vs)) bestWins[fid] = Math.max(bestWins[fid] || 0, o.wins);
   const sumOf = (o) => Object.values(o).reduce((a, v) => a + v, 0);
+  const exWaves = pos(((endGames && endGames.waves) || 0) - ((baseGames && baseGames.waves) || 0));
+  const popular = WEAPONS.map(w => ({ id: w, v: sum(w) })).filter(r => r.v > 0).sort((a, b) => b.v - a.v);
   const champs = Object.fromEntries(CHAMP_METRICS.map(m => [m, podium(sortedBy(rows, m), r => r[m])]));
   return {
     totals: { kills: sum('kills'), waves: sum('waves'), wins: sum('wins'), quests: sum('quests'), bosses: sum('bosses'), finals: sum('finals'),
       chests: sum('chests'), headshots: sum('headshots'), score: sum('score'), active_players: rows.length,
-      games_won: Math.max(sumOf(bestWins), sumOf(exWon)), maps_played: sumOf(sp.m) },
+      games_won: Math.max(sumOf(bestWins), sumOf(exWon)), maps_played: sumOf(sp.m), waves_global: exWaves, waves_est: rows.reduce((a, r) => Math.max(a, r.waves), 0) },
     champs,
-    players, weapons,
+    players, weapons, popular,
     maps: rankMap(sp.m, names && names.m, TOP_LIST), heroes: rankMap(sp.h, names && names.h, TOP_LIST), units: rankMap(sp.n, names && names.n, TOP_LIST),
     defenders: faction('as'), invaders: faction('vs'),
   };
 }
 
-const champsOf = (body) => body.champs || Object.fromEntries(CHAMP_METRICS.map(m => [m, podium(body.players[m] || [], r => r.v)]));
+const champsOf = (body) => Object.fromEntries(CHAMP_METRICS.map(m => [m, (body.champs && body.champs[m]) || podium((body.players && body.players[m]) || [], r => r.v)]));
 
 function main() {
   const cur = readJson(DOCS + '/stats.json'), curSpawns = readJson(DOCS + '/spawns.json');
@@ -132,14 +136,32 @@ function main() {
       endRows = snap.players; endSp = snap.spawns || {}; endGames = snap.games || {}; endTime = snap.time; complete = complete && ed === end;
     } else { endRows = cur.players; endSp = curSpawns.players; endGames = cur.games || {}; endTime = cur.updated; }
 
+    const best = new Map(), nameOf = new Map();
+    const take = (rows) => {
+      for (const r of rows || []) {
+        const t = r.daystreakday * DAY_MS, v = r.daystreak;
+        if (!(r.daystreakday > 0 && v > 0) || t < start || t >= end) continue;
+        nameOf.set(r.id, r.name);
+        if (v > (best.get(r.id) || 0)) best.set(r.id, v);
+      }
+    };
+    for (const d of days) if (d >= start && d <= end) { const sn = load(d); if (sn && Array.isArray(sn.players)) take(sn.players); }
+    take(endRows);
+    const streaks = [...best].map(([id, v]) => ({ id, name: nameOf.get(id), streak: v }));
+
     const body = { v: VERSION, id, start, end, closed, complete, data_from: baseTime, data_to: endTime, generated: now,
-      ...summarize(baseRows, endRows, baseSp, endSp, curSpawns.names, baseGames, endGames) };
+      ...summarize(baseRows, endRows, baseSp, endSp, curSpawns.names, baseGames, endGames, streaks) };
     fs.writeFileSync(file, JSON.stringify(body));
     return { id, start, end, closed, complete, champs: champsOf(body) };
   }
 
   const first = new Date(since), index = [];
-  for (let start = Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1); start <= now; ) {
+  const firstId = new Date(FIRST_MONTH).toISOString().slice(0, 7);
+  for (const f of fs.readdirSync(OUT)) {
+    const m = /^month-(\d{4}-\d{2})\.json$/.exec(f);
+    if (m && m[1] < firstId) fs.unlinkSync(OUT + '/' + f);
+  }
+  for (let start = Math.max(FIRST_MONTH, Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1)); start <= now; ) {
     const d = new Date(start), end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
     const entry = month(start, end, `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`);
     if (entry) index.push(entry);

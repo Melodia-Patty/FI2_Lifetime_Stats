@@ -22,10 +22,11 @@ const GAMES_WON_BASE = 12500000;
 const QUEST_NAMES = ['Kill bots', 'Kill bots as Recruit/Soldier', 'Hit headshots', 'Kill bots with bows / crossbows / firearms', 'Kill bots with one-handed / spears / throwing', 'Kill bots with two-handed / polearms / magic', 'Kill bots with every weapon type', 'Kills without dying', 'Kills with max 1 death', 'Beat waves', 'Win games', 'Top5 points', 'Slay bosses', 'Slay end-game bosses', 'Open leg boxes', 'Use refills / wardrobes / open chests', 'Buff allies as a wizard', 'Win as different factions', 'Beat a custom invasion', 'Beat different invasions', 'Play on different maps', 'Spawn as different heroes', 'Kill bots on Hard or Risky', 'Kill bots in nonstop mode', 'Kill bots with 1 life per wave'];
 const HERO_NAME_SHIFT_FIRST = 1079;
 const HERO_NAME_SHIFT_LAST = 1790;
-const FIELDS = {kills: 5001, deaths: 5002, score: 5020, points: 5018, waves: 5014, wins: 5015, bosses: 5016, finals: 5017, chests: 5022, recruits: 5023, crowd: 5024, headshots: 5025, shielding: 5026, streak: 5036, quests: 5037, silver: 5019, joined: 5013, commands: 5029, anvils: 5030, refills: 5031, wardrobes: 5032, boxes: 5033, slain: 5034, animations: 5035, runs250: 5038, runs500: 5039, runs1000: 5040, diffscore: 5041, cavmelee: 5045, cavranged: 5046, slainTraitor: 5047, slainAnti: 5048, chestsOpened: 5049};
+const FIELDS = {kills: 5001, deaths: 5002, score: 5020, points: 5018, waves: 5014, wins: 5015, bosses: 5016, finals: 5017, chests: 5022, recruits: 5023, crowd: 5024, headshots: 5025, shielding: 5026, streak: 5036, quests: 5037, silver: 5019, joined: 5013, commands: 5029, anvils: 5030, refills: 5031, wardrobes: 5032, boxes: 5033, slain: 5034, animations: 5035, runs250: 5038, runs500: 5039, runs1000: 5040, diffscore: 5041, cavmelee: 5045, cavranged: 5046, slainTraitor: 5047, slainAnti: 5048, chestsOpened: 5049, daystreak: 5100, daystreakday: 5101};
 const WEAPONS = {w1h: 5004, w2h: 5005, pole: 5006, bow: 5007, xbow: 5008, throw: 5009, firearm: 5010, magic: 5011, other: 5012, spear: 5028};
 const SCALES = {score: 10, diffscore: 10};
-const MAX_FIELDS = new Set([FIELDS.streak]);
+const MAX_FIELDS = new Set([FIELDS.streak, FIELDS.daystreak, FIELDS.daystreakday]);
+const GLOBAL_WAVES = 13000000;
 const EXCLUDED_SCENES = new Set([167, 186]);
 const FAVORITES_LIMIT = 5;
 const FIELD_LABELS = {};
@@ -182,7 +183,7 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
   const maps = {};
   const mapNames = {};
   const questCompletions = QUEST_NAMES.map(() => 0);
-  const games = {played: {}, won: {}};
+  const games = {played: {}, won: {}, waves: 0};
   for (const dump of dumps) {
     for (const [rawKey, value] of Object.entries(dump)) {
       const [id, fieldText] = rawKey.trim().split(/[ _]/);
@@ -195,6 +196,10 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
       }
       if (id === '0' && field >= QUEST_COMPLETIONS_BASE && field < QUEST_COMPLETIONS_BASE + QUEST_NAMES.length) {
         questCompletions[field - QUEST_COMPLETIONS_BASE] += Number(value) || 0;
+        continue;
+      }
+      if (id === '0' && field === GLOBAL_WAVES) {
+        games.waves += Number(value) || 0;
         continue;
       }
       if (id === '0' && field >= GAMES_PLAYED_BASE && field < GAMES_WON_BASE + MAP_RANGE) {
