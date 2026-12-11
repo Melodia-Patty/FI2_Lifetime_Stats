@@ -1,5 +1,5 @@
 {
- "updated": 1797026500947,
+ "updated": 1797030109176,
  "quests": [
   {
    "id": 20,
@@ -9,17 +9,17 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 61
-  },
-  {
-   "id": 1,
-   "name": "Kill bots",
-   "completions": 58
+   "completions": 63
   },
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 55
+   "completions": 60
+  },
+  {
+   "id": 1,
+   "name": "Kill bots",
+   "completions": 59
   },
   {
    "id": 3,
@@ -39,7 +39,7 @@
   {
    "id": 8,
    "name": "Kills without dying",
-   "completions": 35
+   "completions": 36
   },
   {
    "id": 21,
@@ -54,7 +54,7 @@
   {
    "id": 12,
    "name": "Top5 points",
-   "completions": 19
+   "completions": 20
   },
   {
    "id": 19,
