@@ -1,5 +1,5 @@
 {
- "updated": 1797019304064,
+ "updated": 1797022907578,
  "quests": [
   {
    "id": 20,
@@ -14,7 +14,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 57
+   "completions": 58
   },
   {
    "id": 15,
@@ -39,7 +39,7 @@
   {
    "id": 8,
    "name": "Kills without dying",
-   "completions": 32
+   "completions": 35
   },
   {
    "id": 21,
@@ -52,14 +52,14 @@
    "completions": 25
   },
   {
-   "id": 19,
-   "name": "Beat a custom invasion",
+   "id": 12,
+   "name": "Top5 points",
    "completions": 19
   },
   {
-   "id": 12,
-   "name": "Top5 points",
-   "completions": 18
+   "id": 19,
+   "name": "Beat a custom invasion",
+   "completions": 19
   },
   {
    "id": 13,
