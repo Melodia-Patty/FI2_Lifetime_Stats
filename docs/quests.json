@@ -1,5 +1,5 @@
 {
- "updated": 1797004916203,
+ "updated": 1797008503515,
  "quests": [
   {
    "id": 20,
@@ -17,6 +17,11 @@
    "completions": 57
   },
   {
+   "id": 15,
+   "name": "Open leg boxes",
+   "completions": 53
+  },
+  {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
    "completions": 51
@@ -24,11 +29,6 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 50
-  },
-  {
-   "id": 15,
-   "name": "Open leg boxes",
    "completions": 50
   },
   {
