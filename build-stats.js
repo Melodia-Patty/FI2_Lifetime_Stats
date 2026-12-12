@@ -16,6 +16,10 @@ const MAP_NAME_BASE = 3500000;
 const MAP_RANGE = 500000;
 const QUEST_BASE = 6000000;
 const QUEST_COMPLETIONS_BASE = 9000000;
+const CUSTOM_INV_BASE = 13100000;
+const CUSTOM_DEF_BASE = 13200000;
+const CUSTOM_STEP = 100;
+const CUSTOM_METRICS = ['started', 'kills', 'waves', 'won'];
 
 const GAMES_PLAYED_BASE = 12000000; 
 const GAMES_WON_BASE = 12500000; 
@@ -183,7 +187,7 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
   const maps = {};
   const mapNames = {};
   const questCompletions = QUEST_NAMES.map(() => 0);
-  const games = {played: {}, won: {}, waves: 0};
+  const games = {played: {}, won: {}, waves: 0, custom: {inv: {}, def: {}}};
   for (const dump of dumps) {
     for (const [rawKey, value] of Object.entries(dump)) {
       const [id, fieldText] = rawKey.trim().split(/[ _]/);
@@ -200,6 +204,17 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
       }
       if (id === '0' && field === GLOBAL_WAVES) {
         games.waves += Number(value) || 0;
+        continue;
+      }
+      if (id === '0' && field >= CUSTOM_INV_BASE && field < CUSTOM_DEF_BASE + CUSTOM_STEP * CUSTOM_METRICS.length) {
+        const isDef = field >= CUSTOM_DEF_BASE;
+        const rest = field - (isDef ? CUSTOM_DEF_BASE : CUSTOM_INV_BASE);
+        const metric = CUSTOM_METRICS[Math.floor(rest / CUSTOM_STEP)];
+        if (metric) {
+          const bucket = games.custom[isDef ? 'def' : 'inv'];
+          const entry = (bucket[rest % CUSTOM_STEP] ||= {started: 0, kills: 0, waves: 0, won: 0});
+          entry[metric] += Number(value) || 0;
+        }
         continue;
       }
       if (id === '0' && field >= GAMES_PLAYED_BASE && field < GAMES_WON_BASE + MAP_RANGE) {
