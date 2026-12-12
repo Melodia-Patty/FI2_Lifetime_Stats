@@ -4,7 +4,8 @@ const DOCS = ROOT + '/docs', SNAPS = ROOT + '/snapshots', OUT = DOCS + '/leaderb
 const nowArg = process.argv.indexOf('--now');
 
 const TOP_N = 10, TOP_WEAPON = 5, TOP_LIST = 10, TOP_PODIUM = 3, TOP_TIES = 15, DAY_MS = 86400000;
-const VERSION = 4;
+const VERSION = 5;
+const STREAK_FALLBACK_MONTHS = new Set(['2026-12']);
 const FIRST_MONTH = Date.UTC(2026, 11, 1);
 const COUNTERS = ['kills', 'score', 'headshots', 'shielding', 'crowd', 'recruits', 'waves', 'wins', 'quests', 'points', 'bosses', 'finals',
   'chests', 'chestsOpened', 'silver', 'boxes', 'commands', 'animations', 'runs250', 'runs500', 'runs1000', 'cavmelee', 'cavranged'];
@@ -147,6 +148,13 @@ function main() {
     };
     for (const d of days) if (d >= start && d <= end) { const sn = load(d); if (sn && Array.isArray(sn.players)) take(sn.players); }
     take(endRows);
+    if (STREAK_FALLBACK_MONTHS.has(id)) {
+      for (const r of endRows) {
+        if (!(r.streak > 0)) continue;
+        nameOf.set(r.id, r.name);
+        if (r.streak > (best.get(r.id) || 0)) best.set(r.id, r.streak);
+      }
+    }
     const streaks = [...best].map(([id, v]) => ({ id, name: nameOf.get(id), streak: v }));
 
     const body = { v: VERSION, id, start, end, closed, complete, data_from: baseTime, data_to: endTime, generated: now,
