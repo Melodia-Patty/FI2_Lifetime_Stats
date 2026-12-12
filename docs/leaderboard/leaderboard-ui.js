@@ -33,14 +33,13 @@ const TILES = [['games_won', 'Games won'], ['maps_played', 'Maps played'], ['wav
 const TILE_ROW_COLORS = ['#e0c066', '#b9a0e6'];
 const TILES_PER_ROW = 4;
 const TABS = [['server', 'Server'], ['players', 'Players'], ['weapons', 'Weapons'], ['hall', 'Hall of Heroes'], ['events', 'Events']];
-const SERVER_COLOR = '#a3c27c';
+const SERVER_COLORS = ['#a3c27c', '#8cc79c'];
+const STREAK_FALLBACK_MONTHS = ['2026-12'];
 const WEAPON_SHADES = ['#8eb3d6', '#7f98e2', '#78c2cf'];
-const HALL_NOTE = 'Monthly champions - the best players of every month';
 const EVENTS_NOTE = 'During few events, various statistics were tracked and posted on Discord';
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ');
 const monthName = (id) => `${MONTHS[+id.slice(5) - 1]} ${id.slice(0, 4)}`;
-const day = (t) => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCFullYear()}`; };
 const safeUrl = (u) => (/^https:\/\/www\.youtube\.com\//.test(u || '') ? u : null);
 
 const NAME_FIXES = [
@@ -197,7 +196,7 @@ const CSS = `
 .lb-modal .hm-dialog{height:min(92vh,800px);transition:transform .22s ease,opacity .22s ease,box-shadow .3s}
 @media(max-width:760px){.lb-modal .hm-dialog{height:100%}}
 .lb-modal .hm-nav{align-items:center;gap:10px}
-.lb-modal .hm-nav>select{flex:0 0 220px;width:220px;max-width:220px}
+.lb-modal .hm-nav>select{flex:0 0 250px;width:250px;max-width:250px;font-size:14px}
 .hm.lb-modal.leaving{opacity:0!important;pointer-events:none;transition:opacity .26s ease!important}
 .hm.lb-modal.leaving .hm-dialog{transform:translateY(6px) scale(.99)}
 .lb-modal.hall .hm-dialog{box-shadow:0 28px 80px rgba(0,0,0,.6),0 0 0 1px rgba(230,199,106,.4),0 0 46px rgba(230,199,106,.1)}
@@ -242,7 +241,7 @@ const CSS = `
 .lb-card,.lb-ev,.lb-tot div{border:1px solid rgba(140,170,120,.18);border-radius:10px;background:linear-gradient(90deg,rgba(120,150,100,.12),rgba(120,150,100,.04))}
 .lb-card{--g:#d8b96f;display:flex;flex-direction:column;min-width:0;padding:10px 14px 8px}
 .lb-card.acc{border-top:2px solid rgba(216,185,111,.5);border-top:2px solid color-mix(in srgb,var(--g) 60%,transparent);background:linear-gradient(180deg,rgba(216,185,111,.06),transparent 60%),linear-gradient(90deg,rgba(120,150,100,.12),rgba(120,150,100,.04));background:linear-gradient(180deg,color-mix(in srgb,var(--g) 10%,transparent),transparent 60%),linear-gradient(90deg,rgba(120,150,100,.1),rgba(120,150,100,.04))}
-.lb-card-x{flex:none;font:600 12px/1 var(--display,inherit);letter-spacing:.03em;color:var(--dim,#9ba391)}
+.lb-card-x{flex:none;font:600 12px/1 var(--display,inherit);letter-spacing:.03em;color:var(--dim,#9ba391);opacity:.62}
 .lb-card-h{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;margin:0 0 4px;padding:0 0 6px;font:700 18px/1.25 var(--display,inherit);letter-spacing:.015em;text-align:left;color:var(--accent-bright,#f0d58e);color:color-mix(in srgb,var(--g) 40%,#f4e4b0);background:none;border:0;border-bottom:1px solid rgba(155,163,145,.14)}
 .lb-card-h span{flex:1;min-width:0}
 .lb-chev{flex:none;width:7px;height:7px;margin:-3px 3px 0 2px;border:solid var(--dim,#9ba391);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}
@@ -261,6 +260,9 @@ const CSS = `
 button.lb-n{padding:0;font:inherit;text-align:left;background:none;border:0;cursor:pointer}
 button.lb-n:hover{color:#fff5d7;text-decoration:underline}
 .lb-list em{flex:none;font-style:normal;font-weight:600;color:#fff5d7;font-variant-numeric:tabular-nums}
+.lb-list em.tip{position:relative;cursor:default}
+.lb-list em.tip::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 6px);z-index:20;padding:4px 9px;white-space:nowrap;font:600 12px var(--display,inherit);letter-spacing:.02em;color:#f3ead0;background:#0c0f0a;border:1px solid rgba(216,185,111,.4);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transform:translateY(2px);transition:opacity .14s,transform .14s}
+.lb-list em.tip:hover::after{opacity:1;transform:none}
 
 .lb-tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 12px}
 @media(max-width:820px){.lb-tot{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -276,8 +278,6 @@ button.lb-n:hover{color:#fff5d7;text-decoration:underline}
 .lb-grid.wp .lb-card-h{font-size:17px;color:color-mix(in srgb,var(--g) 45%,#f2f6fa);border-bottom-color:color-mix(in srgb,var(--g) 26%,transparent)}
 .lb-grid.wp .lb-list li{padding:5px 6px;margin:0 -6px}
 .lb-grid.wp .lb-list li:hover{background:color-mix(in srgb,var(--g) 15%,transparent)}
-.lb-grid.wp .lb-list li.r1,.lb-grid.wp .lb-list li.r1:hover{background:linear-gradient(90deg,rgba(240,213,142,.26),rgba(240,213,142,.04));box-shadow:inset 2px 0 0 #f0d58e}
-.lb-grid.wp .lb-list li.r1 .lb-n,.lb-grid.wp .lb-list li.r1 em{color:#ffe9a8;font-weight:700}
 
 .lb-modes{display:flex;flex:none;gap:2px;margin:0}
 .lb-modes button{padding:2px 7px;font:600 11px var(--display,inherit);letter-spacing:.03em;color:var(--dim,#9ba391);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:color .16s,background .16s,border-color .16s}
@@ -346,13 +346,12 @@ const sfx = (kind) => { try { if (sound) sound(kind); } catch {} };
 
 function createModal(main, accent) {
   const close = el('button', { type: 'button', className: 'hm-close', ariaLabel: 'Close', textContent: '×' });
-  const note = el('p', { className: 'hm-note' });
   const nav = el('div', { className: 'hm-nav' });
   const body = el('div', { className: 'hm-body' });
   const title = el('h2', { className: 'hm-title' });
-  const dialog = el('div', { className: 'hm-dialog', role: 'dialog', ariaModal: 'true' }, close, el('div', { className: 'hm-head' }, title, note), nav, body);
+  const dialog = el('div', { className: 'hm-dialog', role: 'dialog', ariaModal: 'true' }, close, el('div', { className: 'hm-head' }, title), nav, body);
   const root = el('div', { className: 'hm lb-modal', ariaHidden: 'true' }, dialog);
-  const m = { root, note, nav, body, returnFocus: null, leaving: false };
+  const m = { root, nav, body, returnFocus: null, leaving: false };
   m.setTitle = (a, b) => title.replaceChildren(`${a} `, el('span', { textContent: b }));
   m.setTitle(main, accent);
   m.open = () => {
@@ -402,7 +401,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && stack.length) stack[stack.length - 1].close();
 });
 
-export function initLeaderboard({ before, base = new URL('./', import.meta.url).href, names = {}, onPlayer, sound: playSound, music = 'fi2mu.mp3' } = {}) {
+export function initLeaderboard({ before, base = new URL('./', import.meta.url).href, names = {}, onPlayer, streaks, sound: playSound, music = 'fi2mu.mp3' } = {}) {
   if (!before || document.querySelector('.lb-btn')) return;
   sound = playSound || null;
   document.head.append(el('style', { textContent: CSS }));
@@ -439,16 +438,33 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     ? el('button', { type: 'button', className: 'lb-n', textContent: pname(r), title: pname(r), onclick: () => openPlayer(r.id, known(r.name) || String(r.id)) })
     : el('span', { className: 'lb-n', textContent: pname(r), title: pname(r) }));
 
-  const list = (rows, name, value, who) => el('ol', { className: 'lb-list' }, rows.length
+  const valueCell = (text, tip) => {
+    const e = el('em', { textContent: text });
+    if (tip) { e.className = 'tip'; e.setAttribute('data-tip', tip); }
+    return e;
+  };
+  const list = (rows, name, value, who, tip) => el('ol', { className: 'lb-list' }, rows.length
     ? rows.map((r, i) => el('li', { className: i < 3 ? `r${i + 1}` : '' }, el('i', { textContent: i + 1 }),
-      who ? nameCell(r, true) : el('span', { className: 'lb-n', textContent: name(r), title: name(r) }),
-      el('em', { textContent: value(r) })))
+      who ? nameCell(r, true) : el('span', { className: 'lb-n', textContent: name(r) }),
+      valueCell(value(r), tip ? tip(r) : null)))
     : el('li', {}, el('span', { className: 'lb-n', textContent: 'No data yet' })));
-  const players = (rows) => list(rows, (r) => r.name, (r) => fmt(r.v), true);
+  const players = (rows, tip) => list(rows, (r) => r.name, (r) => fmt(r.v), true, tip);
+  const pctText = (v, total, what) => {
+    if (!(total > 0) || !(v > 0)) return null;
+    const x = (v / total) * 100;
+    const s = x < 1 ? '<1' : x < 10 ? x.toFixed(1).replace(/\.0$/, '') : String(Math.round(x));
+    return `${s}% of ${what}`;
+  };
   const factionName = (map) => (r) => (map && map[r.id]) || `Faction #${r.id}`;
 
   const card = (title, content, color, extra) => el('section', { className: 'lb-card', style: `--g:${color}` },
     el('h4', { className: 'lb-card-h' }, el('span', { textContent: title }), extra ? el('small', { className: 'lb-card-x', textContent: extra }) : null), content);
+
+  const rowsOf = (data, k) => {
+    const own = data[k] || [];
+    if (k === 'streak' && !own.length && streaks && state.month && STREAK_FALLBACK_MONTHS.includes(state.month.id)) return streaks();
+    return own;
+  };
 
   function modeCard(def, data, color) {
     const modes = def.modes.filter(([k]) => Array.isArray(data[k]));
@@ -459,7 +475,7 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
       const chips = modes.length > 1 ? el('div', { className: 'lb-modes' }, modes.map(([k, n]) =>
         el('button', { type: 'button', textContent: n, className: k === active[0] ? 'on' : '', onclick: () => { if (k === active[0]) return; sfx('table'); state.modes[def.t] = k; paint(); } })))
         : null;
-      box.replaceChildren(el('h4', { className: 'lb-card-h' }, el('span', { textContent: def.t }), chips), players(data[active[0]].slice(0, TOP)));
+      box.replaceChildren(el('h4', { className: 'lb-card-h' }, el('span', { textContent: def.t }), chips), players(rowsOf(data, active[0]).slice(0, TOP)));
     };
     paint();
     return box;
@@ -537,12 +553,9 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
   function render() {
     renderTabs();
     if (state.tab === 'events') { showEvents(); return; }
-    if (state.tab === 'hall') { lb.note.textContent = HALL_NOTE; lb.body.replaceChildren(...hall()); lb.body.scrollTop = 0; return; }
+    if (state.tab === 'hall') { lb.body.replaceChildren(...hall()); lb.body.scrollTop = 0; return; }
     const d = state.data;
     if (!d) return;
-    const from = Math.max(d.start || d.data_from, (state.index && state.index.since) || 0);
-    const to = d.closed && Number.isFinite(d.end) ? d.end - 86400000 : d.data_to;
-    lb.note.textContent = `${monthName(d.id)}: data from ${day(from)} to ${day(to)}` + (d.closed ? '' : ' - still counting') + (d.complete ? '' : ' - partial month as tracking started later');
     const t = { ...d.totals }, out = [];
     t.waves_cleared = t.waves_global > 0 ? t.waves_global : t.waves_est > 0 ? t.waves_est : null;
     const kills = Object.fromEntries((d.popular || []).map((r) => [r.id, r.v]));
@@ -554,17 +567,19 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     } else if (state.tab === 'server') {
       const named = (r) => known(r.name) || `#${r.id}`;
       out.push(el('div', { className: 'lb-tot' }, TILES.map(([k, n], i) => el('div', { style: `--t:${TILE_ROW_COLORS[Math.floor(i / TILES_PER_ROW)] || TILE_ROW_COLORS[0]}` }, el('span', { textContent: n }), el('b', { textContent: t[k] == null ? '-' : fmt(t[k]) })))));
+      const kt = t.kills > 0 ? t.kills : 0;
+      const popTotal = (d.popular || []).reduce((a, r) => a + r.v, 0);
       const cards = [
-        card('Maps played', list(d.maps, named, (r) => fmt(r.v), false), SERVER_COLOR),
-        card('Heroes', list(d.heroes, named, (r) => fmt(r.v), false), SERVER_COLOR),
-        card('Units', list(d.units, named, (r) => fmt(r.v), false), SERVER_COLOR),
-        card('Defenders played', list(d.defenders, factionName(names.defenders), (r) => `${fmt(r.kills)} kills`, false), SERVER_COLOR),
-        card('Invasions faced', list(d.invaders, factionName(names.invaders), (r) => `${fmt(r.kills)} kills`, false), SERVER_COLOR)];
-      if (Array.isArray(d.popular)) cards.push(card('Popular Weapons', list(d.popular.slice(0, TOP), (r) => WEAPONS[r.id] || r.id, (r) => `${fmt(r.v)} kills`, false), SERVER_COLOR));
+        card('Maps played', list(d.maps, named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.maps_played, 'all maps played')), SERVER_COLORS[0]),
+        card('Heroes', list(d.heroes, named, (r) => fmt(r.v), false), SERVER_COLORS[0]),
+        card('Units', list(d.units, named, (r) => fmt(r.v), false), SERVER_COLORS[0]),
+        card('Defenders played', list(d.defenders, factionName(names.defenders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills')), SERVER_COLORS[1]),
+        card('Invasions faced', list(d.invaders, factionName(names.invaders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills')), SERVER_COLORS[1])];
+      if (Array.isArray(d.popular)) cards.push(card('Popular Weapons', list(d.popular.slice(0, TOP), (r) => WEAPONS[r.id] || r.id, (r) => `${fmt(r.v)} kills`, false, (r) => pctText(r.v, popTotal, 'all kills')), SERVER_COLORS[1]));
       out.push(el('div', { className: 'lb-grid' + (cards.length === 5 ? ' five' : '') }, cards));
     } else {
       const grid = el('div', { className: 'lb-grid wp' }, [
-        ...Object.entries(WEAPONS).map(([k, n]) => card(n, players(d.weapons[k] || []), WEAPON_SHADES[0], kills[k] ? `${fmt(kills[k])} kills` : '')),
+        ...Object.entries(WEAPONS).map(([k, n]) => card(n, players(d.weapons[k] || [], (r) => pctText(r.v, kills[k], `${n.toLowerCase()} kills`)), WEAPON_SHADES[0], kills[k] ? `${fmt(kills[k])} kills` : '')),
         ...EXTRA_WEAPON_CARDS.filter(([k]) => Array.isArray(d.players[k])).map(([k, n]) => card(n, players(d.players[k].slice(0, 5)), WEAPON_SHADES[0], ''))]);
       out.push(grid);
       tintRows(grid);
@@ -599,7 +614,6 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
   let evData = null;
 
   async function showEvents() {
-    lb.note.textContent = EVENTS_NOTE;
     if (!evData) {
       lb.body.replaceChildren(loading());
       try {
@@ -656,12 +670,16 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
   function renderEvents() {
     const sorted = [...evData].filter((e) => state.scope.events === 'all' || String(e.date || '').startsWith(state.scope.events)).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     const groups = [
-      ['Weekend Events', sorted.filter((e) => e.series !== 'lotr')],
+      ['Weekend Events', sorted.filter((e) => e.series !== 'lotr'), EVENTS_NOTE],
       ['LOTR Event Series', sorted.filter((e) => e.series === 'lotr')],
     ];
-    lb.body.replaceChildren(...groups.map(([name, items]) => el('details', { className: 'lb-grp' },
-      el('summary', { className: 'lb-h' }, el('span', { textContent: name }), el('small', { textContent: String(items.length) }), el('i', { className: 'lb-ruler' }), el('i', { className: 'lb-chev' })),
-      el('div', { className: 'lb-grpbody' }, items.length ? items.map(eventCard) : el('p', { className: 'lb-muted', textContent: 'No events yet.' })))));
+    lb.body.replaceChildren(...groups.map(([name, items, note]) => {
+      const head = el('summary', { className: 'lb-h' }, el('span', { textContent: name }), el('small', { textContent: String(items.length) }), el('i', { className: 'lb-ruler' }), el('i', { className: 'lb-chev' }));
+      head.addEventListener('click', () => sfx('rank'));
+      return el('details', { className: 'lb-grp' }, head,
+        el('div', { className: 'lb-grpbody' }, note ? el('p', { className: 'lb-expl', textContent: note }) : null,
+          items.length ? items.map(eventCard) : el('p', { className: 'lb-muted', textContent: 'No events yet.' })));
+    }));
     lb.body.scrollTop = 0;
   }
 
