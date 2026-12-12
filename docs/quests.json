@@ -1,10 +1,10 @@
 {
- "updated": 1797030109176,
+ "updated": 1797033738575,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 78
+   "completions": 83
   },
   {
    "id": 10,
@@ -14,12 +14,17 @@
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 60
+   "completions": 61
   },
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 59
+   "completions": 60
+  },
+  {
+   "id": 11,
+   "name": "Win games",
+   "completions": 54
   },
   {
    "id": 3,
@@ -29,11 +34,6 @@
   {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
-   "completions": 51
-  },
-  {
-   "id": 11,
-   "name": "Win games",
    "completions": 51
   },
   {
@@ -77,14 +77,14 @@
    "completions": 13
   },
   {
+   "id": 14,
+   "name": "Slay end-game bosses",
+   "completions": 9
+  },
+  {
    "id": 6,
    "name": "Kill bots with two-handed / polearms / magic",
    "completions": 8
-  },
-  {
-   "id": 14,
-   "name": "Slay end-game bosses",
-   "completions": 7
   },
   {
    "id": 17,
