@@ -35,10 +35,13 @@ const TILES_PER_ROW = 4;
 const TABS = [['server', 'Server'], ['players', 'Players'], ['weapons', 'Weapons'], ['hall', 'Hall of Heroes'], ['events', 'Events']];
 const SERVER_COLORS = ['#a3c27c', '#8cc79c'];
 const STREAK_FALLBACK_MONTHS = ['2026-12'];
+const CUSTOM_FACTION = 99;
+const CUSTOM_COLUMNS = [['started', 'Games started'], ['kills', 'Kills'], ['waves', 'Waves beaten'], ['won', 'Games won']];
 const WEAPON_SHADES = ['#8eb3d6', '#7f98e2', '#78c2cf'];
 const EVENTS_NOTE = 'During few events, various statistics were tracked and posted on Discord';
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ');
+const day = (t) => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 const monthName = (id) => `${MONTHS[+id.slice(5) - 1]} ${id.slice(0, 4)}`;
 const safeUrl = (u) => (/^https:\/\/www\.youtube\.com\//.test(u || '') ? u : null);
 
@@ -181,11 +184,9 @@ function el(tag, props = {}, ...kids) {
 const CSS = `
 .lb-tools{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-left:auto}
 .lb-tools .page-size-control{flex:none;margin-left:auto}
-.lb-tools .page-size-control,.lb-tools .page-size-control label{font-size:12px}
-.lb-tools .page-size-control select{min-width:76px;font-size:12px}
-@media(min-width:761px){.lb-tools .page-size-control select{padding-top:3px!important;padding-bottom:3px!important}}
+.lb-tools .page-size-control select{min-width:76px}
 @media(min-width:1051px){.search-wrap{flex-basis:min(300px,32%);min-width:0}}
-.lb-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:30px;padding:4px 14px 4px 11px;font:600 12px var(--display,inherit);letter-spacing:.02em;color:#888a6c;background:rgba(8,11,8,.7);border:1px solid #354033;border-radius:8px;cursor:pointer;white-space:nowrap;transition:border-color .16s,background .16s,color .16s}
+.lb-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:6px 16px 6px 12px;font:600 13px var(--display,inherit);letter-spacing:.02em;color:#888a6c;background:rgba(8,11,8,.7);border:1px solid #354033;border-radius:8px;cursor:pointer;white-space:nowrap;transition:border-color .16s,background .16s,color .16s}
 .lb-btn svg{width:16px;height:16px;flex:none;color:#928f6f;transition:color .16s}
 .lb-btn:hover{border-color:rgba(216,185,111,.54);color:#b2ad88}
 .lb-btn:hover svg{color:#b2ad88}
@@ -259,6 +260,19 @@ const CSS = `
 .lb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cell,#d0d2c5)}
 button.lb-n{padding:0;font:inherit;text-align:left;background:none;border:0;cursor:pointer}
 button.lb-n:hover{color:#fff5d7;text-decoration:underline}
+button.lb-open::after{content:"›";margin-left:7px;color:var(--accent,#d8b96f);font-weight:700}
+.lb-modal.lb-custom .hm-dialog{height:auto;max-height:min(88vh,680px);width:min(94vw,820px)}
+.lb-modal.lb-custom .hm-nav{display:none}
+.lb-ctw{margin-top:12px;overflow-x:auto}
+.lb-ct{min-width:540px}
+.lb-cr{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(4,minmax(80px,1fr));align-items:center;padding:9px 10px;border-bottom:1px solid rgba(155,163,145,.14);border-radius:6px;transition:background .16s}
+.lb-cr:last-child{border-bottom:0}
+.lb-cr.lb-ch{padding:8px 10px;border-bottom:1px solid rgba(155,163,145,.24);border-radius:0}
+.lb-cr:not(.lb-ch):hover{background:rgba(216,185,111,.07)}
+.lb-cr span{text-align:right;color:#fff5d7;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.lb-cr span:first-child{text-align:left;color:var(--cell,#d0d2c5);font-weight:400}
+.lb-cr.lb-ch span{font:700 11px/1.2 var(--display,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--dim,#9ba391);white-space:nowrap}
+.lb-cr span i{display:inline-block;width:22px;color:var(--dim,#9ba391);font-style:normal;font-size:12px}
 .lb-list em{flex:none;font-style:normal;font-weight:600;color:#fff5d7;font-variant-numeric:tabular-nums}
 .lb-list em.tip{position:relative;cursor:default}
 .lb-list em.tip::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 6px);z-index:20;padding:4px 9px;white-space:nowrap;font:600 12px var(--display,inherit);letter-spacing:.02em;color:#f3ead0;background:#0c0f0a;border:1px solid rgba(216,185,111,.4);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transform:translateY(2px);transition:opacity .14s,transform .14s}
@@ -414,6 +428,24 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
 
   const state = { index: null, month: null, data: null, tab: 'server', modes: {}, scope: { ...SCOPE_DEFAULT }, failed: false };
   const lb = createModal('Server', 'Leaderboard');
+  const cm = createModal('Custom', 'Invasions');
+  cm.root.classList.add('lb-custom');
+
+  const openCustom = (kind) => {
+    const d = state.data;
+    if (!d) return;
+    const inv = kind === 'inv';
+    const rows = (d.custom && d.custom[kind]) || [];
+    cm.setTitle('Custom', inv ? 'Invasions' : 'Defenders');
+    const table = el('div', { className: 'lb-ctw' }, el('div', { className: 'lb-ct' },
+      el('div', { className: 'lb-cr lb-ch' }, el('span', { textContent: inv ? 'Invasion' : 'Scenario' }), ...CUSTOM_COLUMNS.map(([, n]) => el('span', { textContent: n }))),
+      ...rows.map((r, i) => el('div', { className: 'lb-cr' }, el('span', {}, el('i', { textContent: i + 1 }), r.name), ...CUSTOM_COLUMNS.map(([k]) => el('span', { textContent: fmt(r[k] || 0) }))))));
+    cm.body.replaceChildren(
+      el('p', { className: 'lb-muted', textContent: `${monthName(d.id)} - only ${inv ? 'invasions' : 'scenarios'} with at least one started game` }),
+      d.custom_from ? el('p', { className: 'lb-expl', textContent: `Custom ${inv ? 'invasion' : 'defender'} stats are counted from ${day(d.custom_from)}.` }) : null,
+      rows.length ? table : el('p', { className: 'lb-muted', textContent: `No custom ${inv ? 'invasion' : 'defender'} games recorded yet.` }));
+    cm.open();
+  };
 
   const btn = el('button', { type: 'button', className: 'lb-btn', title: 'Server leaderboard', ariaLabel: 'Open server leaderboard' });
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5v1.2A2.8 2.8 0 0 0 8 10M16 6h2.5v1.2A2.8 2.8 0 0 1 16 10M12 13v4M9 20h6M10 17h4"/></svg><span>Leaderboard</span>';
@@ -443,9 +475,14 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     if (tip) { e.className = 'tip'; e.setAttribute('data-tip', tip); }
     return e;
   };
-  const list = (rows, name, value, who, tip) => el('ol', { className: 'lb-list' }, rows.length
+  const plainName = (r, name, act) => {
+    const fn = act && act(r);
+    if (!fn) return el('span', { className: 'lb-n', textContent: name(r) });
+    return el('button', { type: 'button', className: 'lb-n lb-open', textContent: name(r), onclick: () => { sfx('rank'); fn(); } });
+  };
+  const list = (rows, name, value, who, tip, act) => el('ol', { className: 'lb-list' }, rows.length
     ? rows.map((r, i) => el('li', { className: i < 3 ? `r${i + 1}` : '' }, el('i', { textContent: i + 1 }),
-      who ? nameCell(r, true) : el('span', { className: 'lb-n', textContent: name(r) }),
+      who ? nameCell(r, true) : plainName(r, name, act),
       valueCell(value(r), tip ? tip(r) : null)))
     : el('li', {}, el('span', { className: 'lb-n', textContent: 'No data yet' })));
   const players = (rows, tip) => list(rows, (r) => r.name, (r) => fmt(r.v), true, tip);
@@ -573,8 +610,8 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
         card('Maps played', list(d.maps, named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.maps_played, 'all maps played')), SERVER_COLORS[0]),
         card('Heroes', list(d.heroes, named, (r) => fmt(r.v), false), SERVER_COLORS[0]),
         card('Units', list(d.units, named, (r) => fmt(r.v), false), SERVER_COLORS[0]),
-        card('Defenders played', list(d.defenders, factionName(names.defenders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills')), SERVER_COLORS[1]),
-        card('Invasions faced', list(d.invaders, factionName(names.invaders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills')), SERVER_COLORS[1])];
+        card('Defenders played', list(d.defenders, factionName(names.defenders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills'), (r) => (r.id === CUSTOM_FACTION ? () => openCustom('def') : null)), SERVER_COLORS[1]),
+        card('Invasions faced', list(d.invaders, factionName(names.invaders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills'), (r) => (r.id === CUSTOM_FACTION ? () => openCustom('inv') : null)), SERVER_COLORS[1])];
       if (Array.isArray(d.popular)) cards.push(card('Popular Weapons', list(d.popular.slice(0, TOP), (r) => WEAPONS[r.id] || r.id, (r) => `${fmt(r.v)} kills`, false, (r) => pctText(r.v, popTotal, 'all kills')), SERVER_COLORS[1]));
       out.push(el('div', { className: 'lb-grid' + (cards.length === 5 ? ' five' : '') }, cards));
     } else {
@@ -688,11 +725,17 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     const wrap = input && input.closest('.search-wrap');
     if (!input || !wrap || !input.offsetHeight) return;
     for (const k of ['width', 'marginLeft', 'marginRight', 'height', 'minHeight']) { tools.style[k] = ''; btn.style[k] = ''; }
+    const pageSel = before.querySelector('select');
+    if (pageSel) pageSel.style.height = '';
     wrap.style.minWidth = '';
     if (matchMedia('(max-width:760px)').matches) return;
     const sel = before.querySelector('select');
-    const h = (sel || before).offsetHeight;
-    if (h > 0) btn.style.height = btn.style.minHeight = `${h}px`;
+    const ref = document.querySelector('.filters select:not(#page-size)') || sel;
+    const h = ref ? ref.offsetHeight : 0;
+    if (h > 0) {
+      btn.style.height = btn.style.minHeight = `${h}px`;
+      if (sel) sel.style.height = `${h}px`;
+    }
     if (matchMedia('(min-width:1051px)').matches) {
       tools.style.width = 'max-content';
       const natural = Math.ceil(tools.offsetWidth);
