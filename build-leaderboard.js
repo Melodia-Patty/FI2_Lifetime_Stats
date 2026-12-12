@@ -4,7 +4,16 @@ const DOCS = ROOT + '/docs', SNAPS = ROOT + '/snapshots', OUT = DOCS + '/leaderb
 const nowArg = process.argv.indexOf('--now');
 
 const TOP_N = 10, TOP_WEAPON = 5, TOP_LIST = 10, TOP_PODIUM = 3, TOP_TIES = 15, DAY_MS = 86400000;
-const VERSION = 5;
+const VERSION = 6;
+const FACTION_LIMIT = 12;
+const CUSTOM_SINCE = Date.UTC(2026, 11, 12);
+const CUSTOM_INV_NAMES = { 2: 'Mordor & Isengard', 3: 'LOTR', 4: 'Mulan', 5: 'Isengard', 6: 'Rome', 7: 'Barbarians', 9: 'Triax', 11: 'Chaos Party', 12: 'Powder Clan',
+  13: 'Snagas Only', 14: 'Snagas Only', 15: 'Sith', 16: 'Zombies', 17: 'Zombies', 18: 'Orcs Combined', 19: 'Farmers', 21: 'Sylvania', 22: 'Greeks',
+  23: 'Peasants Only', 24: 'Nomads', 25: 'Greenskins', 26: 'Greenskins', 27: 'Sigmar', 28: 'Dunland', 29: 'Umbar', 30: 'Persia', 31: 'Angband',
+  32: 'Barad', 33: 'Rhun', 34: 'Rohan & Gondor' };
+const CUSTOM_DEF_NAMES = { 2: 'Gamblers', 10: 'Jedi', 11: 'Survivors' };
+const CUSTOM_OTHERS = 'Others';
+const CUSTOM_KEYS = ['started', 'kills', 'waves', 'won'];
 const STREAK_FALLBACK_MONTHS = new Set(['2026-12']);
 const FIRST_MONTH = Date.UTC(2026, 11, 1);
 const COUNTERS = ['kills', 'score', 'headshots', 'shielding', 'crowd', 'recruits', 'waves', 'wins', 'quests', 'points', 'bosses', 'finals',
@@ -41,6 +50,21 @@ const rankMap = (obj, names, n) => Object.entries(obj).filter(([, v]) => v > 0).
   .map(([id, v]) => ({ id: +id, name: (names && names[id]) || null, v }));
 
 
+function customBoard(end, base, names) {
+  const groups = new Map();
+  for (const [gid, e] of Object.entries(end || {})) {
+    const o = (base || {})[gid] || {};
+    const d = Object.fromEntries(CUSTOM_KEYS.map(k => [k, pos((e[k] || 0) - (o[k] || 0))]));
+    if (d.started < 1) continue;
+    const name = names[gid] || CUSTOM_OTHERS;
+    const g = groups.get(name) || { name, started: 0, kills: 0, waves: 0, won: 0 };
+    for (const k of CUSTOM_KEYS) g[k] += d[k];
+    groups.set(name, g);
+  }
+  const rank = (g) => (g.name === CUSTOM_OTHERS ? 1 : 0);
+  return [...groups.values()].sort((a, b) => rank(a) - rank(b) || b.started - a.started || b.kills - a.kills || a.name.localeCompare(b.name));
+}
+
 const diffGames = (end, base) => Object.fromEntries(Object.entries(end || {}).map(([k, v]) => [k, pos(v - ((base || {})[k] || 0))]).filter(([, v]) => v > 0));
 
 function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames, streaks) {
@@ -73,7 +97,7 @@ function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames,
   const faction = (side) => {
     const t = {};
     for (const r of rows) for (const [fid, o] of Object.entries(r.fac[side])) { const x = (t[fid] ||= { kills: 0, wins: 0 }); x.kills += o.kills; x.wins += o.wins; }
-    return Object.entries(t).sort((a, b) => b[1].kills - a[1].kills).slice(0, TOP_LIST).map(([id, o]) => ({ id: +id, ...o }));
+    return Object.entries(t).sort((a, b) => b[1].kills - a[1].kills).slice(0, FACTION_LIMIT).map(([id, o]) => ({ id: +id, ...o }));
   };
   const weapons = {}; for (const w of WEAPONS) weapons[w] = top(rows, w, TOP_WEAPON);
   const players = {}; for (const m of METRICS) players[m] = top(rows, m, TOP_N);
@@ -96,6 +120,10 @@ function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames,
     players, weapons, popular,
     maps: rankMap(sp.m, names && names.m, TOP_LIST), heroes: rankMap(sp.h, names && names.h, TOP_LIST), units: rankMap(sp.n, names && names.n, TOP_LIST),
     defenders: faction('as'), invaders: faction('vs'),
+    custom: {
+      inv: customBoard(endGames && endGames.custom && endGames.custom.inv, baseGames && baseGames.custom && baseGames.custom.inv, CUSTOM_INV_NAMES),
+      def: customBoard(endGames && endGames.custom && endGames.custom.def, baseGames && baseGames.custom && baseGames.custom.def, CUSTOM_DEF_NAMES),
+    },
   };
 }
 
@@ -157,7 +185,7 @@ function main() {
     }
     const streaks = [...best].map(([id, v]) => ({ id, name: nameOf.get(id), streak: v }));
 
-    const body = { v: VERSION, id, start, end, closed, complete, data_from: baseTime, data_to: endTime, generated: now,
+    const body = { v: VERSION, id, start, end, closed, complete, data_from: baseTime, data_to: endTime, generated: now, custom_from: start < CUSTOM_SINCE && end > CUSTOM_SINCE ? CUSTOM_SINCE : null,
       ...summarize(baseRows, endRows, baseSp, endSp, curSpawns.names, baseGames, endGames, streaks) };
     fs.writeFileSync(file, JSON.stringify(body));
     return { id, start, end, closed, complete, champs: champsOf(body) };
