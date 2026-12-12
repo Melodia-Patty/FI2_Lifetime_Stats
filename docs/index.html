@@ -2466,6 +2466,7 @@ import { initLeaderboard } from './leaderboard/leaderboard-ui.js';
 initLeaderboard({
   before: document.querySelector('.page-size-control'),
   names: { defenders: DEFENDER_FACTIONS, invaders: INVADER_FACTIONS },
+  streaks: () => ((current && current.players) || []).filter(p => p.streak > 0).sort((a, b) => b.streak - a.streak || String(a.name).localeCompare(String(b.name))).slice(0, 10).map(p => ({id: p.id, name: p.name, v: p.streak})),
   sound: playUiSound,
   onPlayer: (id, name) => {
     const player = current.players.find(item => String(item.id) === String(id)) || current.players.find(item => item.name === name);
