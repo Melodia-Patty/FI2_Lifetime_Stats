@@ -1,5 +1,5 @@
 {
- "updated": 1797710511386,
+ "updated": 1797714104639,
  "quests": [
   {
    "id": 20,
@@ -49,7 +49,7 @@
   {
    "id": 9,
    "name": "Kills with max 1 death",
-   "completions": 34
+   "completions": 36
   },
   {
    "id": 13,
@@ -84,7 +84,7 @@
   {
    "id": 5,
    "name": "Kill bots with one-handed / spears / throwing",
-   "completions": 16
+   "completions": 18
   },
   {
    "id": 6,
