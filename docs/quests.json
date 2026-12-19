@@ -1,5 +1,5 @@
 {
- "updated": 1797696102408,
+ "updated": 1797699708334,
  "quests": [
   {
    "id": 20,
@@ -19,7 +19,7 @@
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 74
+   "completions": 75
   },
   {
    "id": 3,
@@ -49,7 +49,7 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 31
+   "completions": 33
   },
   {
    "id": 12,
@@ -79,7 +79,7 @@
   {
    "id": 18,
    "name": "Win as different factions",
-   "completions": 16
+   "completions": 21
   },
   {
    "id": 5,
