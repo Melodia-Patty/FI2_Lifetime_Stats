@@ -1,5 +1,5 @@
 {
- "updated": 1797674508460,
+ "updated": 1797678139634,
  "quests": [
   {
    "id": 20,
@@ -9,7 +9,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 76
+   "completions": 77
   },
   {
    "id": 10,
@@ -104,7 +104,7 @@
   {
    "id": 4,
    "name": "Kill bots with bows / crossbows / firearms",
-   "completions": 5
+   "completions": 6
   },
   {
    "id": 7,
