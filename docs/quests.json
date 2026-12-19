@@ -1,5 +1,5 @@
 {
- "updated": 1797706911954,
+ "updated": 1797710511386,
  "quests": [
   {
    "id": 20,
@@ -47,6 +47,11 @@
    "completions": 42
   },
   {
+   "id": 9,
+   "name": "Kills with max 1 death",
+   "completions": 34
+  },
+  {
    "id": 13,
    "name": "Slay bosses",
    "completions": 33
@@ -67,11 +72,6 @@
    "completions": 24
   },
   {
-   "id": 9,
-   "name": "Kills with max 1 death",
-   "completions": 23
-  },
-  {
    "id": 19,
    "name": "Beat a custom invasion",
    "completions": 23
@@ -84,7 +84,7 @@
   {
    "id": 5,
    "name": "Kill bots with one-handed / spears / throwing",
-   "completions": 14
+   "completions": 16
   },
   {
    "id": 6,
