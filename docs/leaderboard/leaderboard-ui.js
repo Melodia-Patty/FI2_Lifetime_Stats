@@ -145,9 +145,9 @@ const LOCAL_EVENTS = [{
     ...[['Phoenician', 146], ['Alesha', 138], ['Dead_Salzar', 105], ['Clara', 97], ['Capy-baron', 81], ['Trytytka', 68], ['Ret', 66], ['Goy', 62], ['HELIOS', 54], ['Goeser', 52],
       ['mys', 50], ['lowly_peasant', 46], ['Potttasse', 42], ['invisussum', 38], ['Rubuss', 32]].map(([n, v]) => ({ t: 't', x: `${n} - ${v}` })),
     { t: 'h', x: 'Auction winners' },
-    ...['Ranged bonus - lowly_peasant - 30k (wave 9)', 'Melee bonus - invisussum - 33,5k (wave 9)', 'Movement speed - Ret - 55k (wave 18)',
-      'Any legendary weapon - Elcondor - 55k (wave 18)', '20 troll kicks - Goeser - 30k (wave 27)',
-      'Become Gondolin taxes collector - everyone automatically pays you 10% to 25% of their earnings to the end of the game - Ademara - 140k (wave 27)'].map((x) => ({ t: 't', x })),
+    ...['lowly_peasant - (Ranged bonus) - 30k (wave 9)', 'invisussum - (Melee bonus) - 33,5k (wave 9)', 'Ret - (Movement speed) - 55k (wave 18)',
+      'Elcondor - (Any legendary weapon) - 55k (wave 18)', 'Goeser - (20 troll kicks) - 30k (wave 27)',
+      'Ademara - (Become Gondolin taxes collector - everyone automatically pays you 10% to 25% of their earnings to the end of the game) - 140k (wave 27)'].map((x) => ({ t: 't', x })),
   ],
 }, {
   id: '2026-12-12-gamblers', date: '2026-12-12', dateLabel: '12.12.2026', title: 'Gamblers - 1 life per game challenge', by: 'Melodia-Patty',
@@ -244,7 +244,10 @@ function layoutRows(items, heading) {
   return rows.map((r, i) => {
     if (!rankable(r, i)) {
       if (r.inline || (r.num === undefined && !r.val && !r.x.startsWith('>') && /^[^:]{3,60}:\s*\S/.test(r.x))) return { ...r, name: r.x, val: undefined, pct: null, kind: 'plain' };
-      return { ...detail(r), kind: 'dot' };
+      const dot = { ...detail(r), kind: 'dot' };
+      const win = noRank && /^(.+?)\s-\s(\(.+\))$/.exec(dot.name);
+      if (win) { dot.who = win[1]; dot.what = win[2]; }
+      return dot;
     }
     pos += 1;
     let rank = r.rank;
@@ -438,6 +441,7 @@ button.lb-open::after{content:"›";display:inline-block;margin-left:7px;color:v
 .lb-ln.plain{grid-template-columns:minmax(0,1fr)}
 .lb-ln{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:3px 6px;margin:0 -6px;border-radius:6px;color:var(--cell,#d0d2c5);font-size:14px}
 .lb-ln>span:not(.lb-v){overflow-wrap:anywhere}
+.lb-who{font-weight:600;color:#f1efdc}
 .lb-v{white-space:nowrap;color:#fff5d7;font-weight:600;font-variant-numeric:tabular-nums}
 .lb-v small{margin-left:6px;color:var(--dim,#9ba391);font-size:11px;font-weight:400}
 .lb-v.sub{max-width:11em;white-space:normal;text-align:right;color:var(--dim,#9ba391);font-size:12px;font-weight:400}
@@ -802,7 +806,7 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
 
   const lineRow = (r) => (r.kind === 'plain' ? el('div', { className: 'lb-ln plain' }, el('span', { textContent: r.name })) : el('div', { className: 'lb-ln' + (r.x.startsWith('>') ? ' dim' : '') },
     r.kind === 'rank' ? el('b', { className: 'lb-rk ' + (r.rank <= 3 ? `r${r.rank}` : 'n'), textContent: r.rank }) : el('b', { className: 'lb-rk m' }),
-    el('span', { textContent: r.name }),
+    r.who ? el('span', {}, el('strong', { className: 'lb-who', textContent: r.who }), ` - ${r.what}`) : el('span', { textContent: r.name }),
     r.val ? el('span', { className: 'lb-v' + (r.sub ? ' sub' : '') }, r.val, r.pct ? el('small', { textContent: r.pct }) : null) : null));
 
   const colsFor = (n) => (n <= 3 ? n : n === 4 ? 2 : 3);
