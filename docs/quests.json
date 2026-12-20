@@ -1,5 +1,5 @@
 {
- "updated": 1797800508177,
+ "updated": 1797804097874,
  "quests": [
   {
    "id": 20,
@@ -14,7 +14,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 79
+   "completions": 80
   },
   {
    "id": 15,
@@ -44,17 +44,17 @@
   {
    "id": 21,
    "name": "Play on different maps",
-   "completions": 46
+   "completions": 47
   },
   {
    "id": 9,
    "name": "Kills with max 1 death",
-   "completions": 44
+   "completions": 45
   },
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 35
+   "completions": 36
   },
   {
    "id": 18,
