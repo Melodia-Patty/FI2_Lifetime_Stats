@@ -139,6 +139,17 @@ const normalizeEvent = (e) => {
   };
 };
 const LOCAL_EVENTS = [{
+  id: '2026-12-20-loot-boxes', date: '2026-12-20', dateLabel: '20.12.2026', title: 'Loot Boxes - Present Hunting & Auctions', by: 'Melodia-Patty',
+  lines: [
+    { t: 'h', x: 'Top Loot Boxes' },
+    ...[['Phoenician', 146], ['Alesha', 138], ['Dead_Salzar', 105], ['Clara', 97], ['Capy-baron', 81], ['Trytytka', 68], ['Ret', 66], ['Goy', 62], ['HELIOS', 54], ['Goeser', 52],
+      ['mys', 50], ['lowly_peasant', 46], ['Potttasse', 42], ['invisussum', 38], ['Rubuss', 32]].map(([n, v]) => ({ t: 't', x: `${n} - ${v}` })),
+    { t: 'h', x: 'Auction winners' },
+    ...['Ranged bonus - lowly_peasant - 30k (wave 9)', 'Melee bonus - invisussum - 33,5k (wave 9)', 'Movement speed - Ret - 55k (wave 18)',
+      'Any legendary weapon - Elcondor - 55k (wave 18)', '20 troll kicks - Goeser - 30k (wave 27)',
+      'Become Gondolin taxes collector - everyone automatically pays you 10% to 25% of their earnings to the end of the game - Ademara - 140k (wave 27)'].map((x) => ({ t: 't', x })),
+  ],
+}, {
   id: '2026-12-12-gamblers', date: '2026-12-12', dateLabel: '12.12.2026', title: 'Gamblers - 1 life per game challenge', by: 'Melodia-Patty',
   rules: 'Once you die you are dead forever! You have only one life entire game',
   lines: [{ t: 'h', x: 'Survivors' }, ...['Palm', 'Alesha', 'Phoenician', 'Ingvar', 'Capy-Baron', 'Dead_Salzar', 'Cheddar', 'Pexy_Sepsi', 'guts', 'Helios', 'Melodia-Patty'].map((x) => ({ t: 't', x }))],
