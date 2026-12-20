@@ -1,5 +1,5 @@
 {
- "updated": 1797746507758,
+ "updated": 1797750144904,
  "quests": [
   {
    "id": 20,
@@ -44,7 +44,7 @@
   {
    "id": 21,
    "name": "Play on different maps",
-   "completions": 42
+   "completions": 43
   },
   {
    "id": 9,
@@ -97,14 +97,14 @@
    "completions": 10
   },
   {
-   "id": 17,
-   "name": "Buff allies as a wizard",
+   "id": 4,
+   "name": "Kill bots with bows / crossbows / firearms",
    "completions": 7
   },
   {
-   "id": 4,
-   "name": "Kill bots with bows / crossbows / firearms",
-   "completions": 6
+   "id": 17,
+   "name": "Buff allies as a wizard",
+   "completions": 7
   },
   {
    "id": 7,
