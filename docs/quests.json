@@ -1,5 +1,5 @@
 {
- "updated": 1797750144904,
+ "updated": 1797753704259,
  "quests": [
   {
    "id": 20,
@@ -24,7 +24,7 @@
   {
    "id": 3,
    "name": "Hit headshots",
-   "completions": 61
+   "completions": 62
   },
   {
    "id": 11,
@@ -49,12 +49,12 @@
   {
    "id": 9,
    "name": "Kills with max 1 death",
-   "completions": 38
+   "completions": 39
   },
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 33
+   "completions": 34
   },
   {
    "id": 12,
