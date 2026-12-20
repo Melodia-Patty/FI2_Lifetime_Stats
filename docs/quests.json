@@ -1,5 +1,5 @@
 {
- "updated": 1797721316626,
+ "updated": 1797724921693,
  "quests": [
   {
    "id": 20,
@@ -49,7 +49,7 @@
   {
    "id": 9,
    "name": "Kills with max 1 death",
-   "completions": 37
+   "completions": 38
   },
   {
    "id": 13,
@@ -67,6 +67,11 @@
    "completions": 25
   },
   {
+   "id": 18,
+   "name": "Win as different factions",
+   "completions": 24
+  },
+  {
    "id": 23,
    "name": "Kill bots on Hard or Risky",
    "completions": 24
@@ -75,11 +80,6 @@
    "id": 19,
    "name": "Beat a custom invasion",
    "completions": 23
-  },
-  {
-   "id": 18,
-   "name": "Win as different factions",
-   "completions": 21
   },
   {
    "id": 5,
