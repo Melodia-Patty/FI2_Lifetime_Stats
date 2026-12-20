@@ -4,7 +4,7 @@ const DOCS = ROOT + '/docs', SNAPS = ROOT + '/snapshots', OUT = DOCS + '/leaderb
 const nowArg = process.argv.indexOf('--now');
 
 const TOP_N = 100, TOP_WEAPON = 100, TOP_LIST = 100, TOP_PODIUM = 3, TOP_TIES = 15, DAY_MS = 86400000;
-const VERSION = 9;
+const VERSION = 10;
 const FACTION_LIMIT = 12;
 const CUSTOM_SINCE = Date.UTC(2026, 11, 15);
 let CUSTOM_NAMES = { inv: {}, def: {} };
@@ -27,6 +27,8 @@ const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); }
 const utcDay = (t) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
 const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
 const pos = (v) => (v > 0 ? v : 0);
+const ignoredList = readJson(DOCS + '/ignored-troops.json');
+const IGNORED_TROOPS = new Set(Array.isArray(ignoredList) ? ignoredList.map(Number) : []);
 
 function listSnapshotDays() {
   if (!fs.existsSync(SNAPS)) return [];
@@ -44,7 +46,7 @@ function podium(list, value) {
   return s.filter(r => value(r) >= cut).slice(0, TOP_TIES).map(r => ({ id: r.id, name: r.name, v: value(r), r: 1 + s.filter(o => value(o) > value(r)).length }));
 }
 const sortedBy = (rows, key) => rows.filter(r => r[key] > 0).sort((a, b) => b[key] - a[key] || String(a.name).localeCompare(String(b.name)));
-const rankMap = (obj, names, n) => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, n)
+const rankMap = (obj, names, n, skip) => Object.entries(obj).filter(([id, v]) => v > 0 && !(skip && skip.has(+id))).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, n)
   .map(([id, v]) => ({ id: +id, name: (names && names[id]) || null, v }));
 
 
@@ -116,7 +118,7 @@ function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames,
       games_won: Math.max(sumOf(bestWins), sumOf(exWon)), maps_played: sumOf(sp.m), heroes_played: sumOf(sp.h), units_played: sumOf(sp.n), waves_global: exWaves, waves_est: rows.reduce((a, r) => Math.max(a, r.waves), 0) },
     champs,
     players, weapons, popular,
-    maps: rankMap(sp.m, names && names.m, TOP_LIST), heroes: rankMap(sp.h, names && names.h, TOP_LIST), units: rankMap(sp.n, names && names.n, TOP_LIST),
+    maps: rankMap(sp.m, names && names.m, TOP_LIST), heroes: rankMap(sp.h, names && names.h, TOP_LIST, IGNORED_TROOPS), units: rankMap(sp.n, names && names.n, TOP_LIST, IGNORED_TROOPS),
     defenders: faction('as'), invaders: faction('vs'),
     custom: {
       inv: customBoard(endGames && endGames.custom && endGames.custom.inv, customBase && customBase.custom && customBase.custom.inv, CUSTOM_NAMES.inv),

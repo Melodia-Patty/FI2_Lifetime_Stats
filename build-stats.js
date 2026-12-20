@@ -43,6 +43,8 @@ const MAX_FIELDS = new Set([FIELDS.streak, FIELDS.daystreak, FIELDS.daystreakday
 const GLOBAL_WAVES = 13000000;
 const EXCLUDED_SCENES = new Set([167, 186]);
 const FAVORITES_LIMIT = 5;
+const ignoredTroopList = readJson('docs/ignored-troops.json');
+const IGNORED_TROOPS = new Set(Array.isArray(ignoredTroopList) ? ignoredTroopList.map(Number) : []);
 const FIELD_LABELS = {};
 for (const [label, field] of Object.entries(FIELDS)) FIELD_LABELS[field] = label;
 for (const [label, category] of Object.entries(WEAPONS)) FIELD_LABELS[WEAPON_KILLS_BASE + category] = label;
@@ -308,6 +310,7 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
     return result;
   };
   const favorites = (group, isHero) => Object.entries(group || {})
+    .filter(([troop]) => !IGNORED_TROOPS.has(Number(troop)))
     .sort((a, b) => b[1] - a[1])
     .slice(0, FAVORITES_LIMIT)
     .map(([troop, count]) => ({id: Number(troop), name: troopName(Number(troop), isHero), count}));
