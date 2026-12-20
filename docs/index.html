@@ -1250,7 +1250,7 @@ body::before{opacity:.08}
       </div>
     </div>
     <div class="filters">
-      <div class="faction-control range-control"><label>Period<select id="range"><option value="all">All time</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month" selected>Last 30 days</option><option value="quarter">Last 3 months</option><option value="half">Last 6 months</option><option value="year">Last 12 months</option><option value="cmonth">This month</option></select></label><span class="custom" id="range-note"></span></div>
+      <div class="faction-control range-control"><label>Period<select id="range"><option value="all" selected>All time</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="quarter">Last 3 months</option><option value="half">Last 6 months</option><option value="year">Last 12 months</option><option value="cmonth">This month</option></select></label><span class="custom" id="range-note"></span></div>
       <label>View stats<select id="mode"><option value="all">All</option><option value="as">As Defenders</option><option value="vs">Against Invaders</option></select></label>
       <div class="faction-control"><label>Faction<select id="faction"></select></label><span class="custom" id="custom"></span></div>
       <div class="page-size-control"><label for="page-size">Players per page</label><select id="page-size" aria-label="Players per page"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="all">Unlimited</option></select></div>
@@ -1402,7 +1402,7 @@ const modeSelect = $('mode');
 const factionSelect = $('faction');
 const tip = $('tip');
 const rangeSelect = $('range');
-let range = 'month';
+let range = 'all';
 let current = {players:[]};
 const baselines = {};
 let tops = {h:{},n:{},m:{}};
@@ -1983,9 +1983,12 @@ let panelRange = 'all';
 let spawnsNow = null;
 const spawnBases = {};
 const panelCache = {};
+let ignoredTroops = new Set();
+let ignoredTroopsLoaded = false;
 function ensurePanelData(name){
   if(name === 'all') return Promise.resolve();
   const jobs = [];
+  if(!ignoredTroopsLoaded) jobs.push(loadBaseline('ignored-troops').then(loaded => {ignoredTroops = new Set(Array.isArray(loaded) ? loaded.map(Number) : []);ignoredTroopsLoaded = true;}));
   if(!spawnsNow) jobs.push(loadBaseline('spawns').then(loaded => {if(loaded && loaded.players) spawnsNow = loaded;}));
   if(!(name in spawnBases)) jobs.push(loadBaseline('sp-' + name).then(loaded => {spawnBases[name] = loaded && loaded.players ? loaded : null;}));
   return Promise.all(jobs);
@@ -1999,7 +2002,8 @@ function spawnBaseline(name,result){
 }
 function topSpawns(group,kind){
   const names = (spawnsNow && spawnsNow.names && spawnsNow.names[kind]) || {};
-  return Object.entries(group).sort((a,b) => b[1] - a[1]).slice(0,5).map(([id,count]) => ({id:Number(id),name:names[id] || (kind === 'm' ? 'Map #' : 'Troop #') + id,count}));
+  const skip = kind === 'm' ? null : ignoredTroops;
+  return Object.entries(group).filter(([id]) => !(skip && skip.has(Number(id)))).sort((a,b) => b[1] - a[1]).slice(0,5).map(([id,count]) => ({id:Number(id),name:names[id] || (kind === 'm' ? 'Map #' : 'Troop #') + id,count}));
 }
 const sumCounts = group => Object.values(group).reduce((total,amount) => total + amount,0);
 function withSpawns(player,groups){
