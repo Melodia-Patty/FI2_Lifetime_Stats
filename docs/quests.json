@@ -1,5 +1,5 @@
 {
- "updated": 1797771732029,
+ "updated": 1797775337250,
  "quests": [
   {
    "id": 20,
@@ -9,12 +9,12 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 77
+   "completions": 78
   },
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 77
+   "completions": 78
   },
   {
    "id": 15,
@@ -54,7 +54,7 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 34
+   "completions": 35
   },
   {
    "id": 12,
@@ -62,14 +62,14 @@
    "completions": 31
   },
   {
-   "id": 24,
-   "name": "Kill bots in nonstop mode",
+   "id": 18,
+   "name": "Win as different factions",
    "completions": 25
   },
   {
-   "id": 18,
-   "name": "Win as different factions",
-   "completions": 24
+   "id": 24,
+   "name": "Kill bots in nonstop mode",
+   "completions": 25
   },
   {
    "id": 23,
