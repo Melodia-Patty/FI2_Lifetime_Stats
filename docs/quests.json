@@ -1,5 +1,5 @@
 {
- "updated": 1797796909407,
+ "updated": 1797800508177,
  "quests": [
   {
    "id": 20,
@@ -44,7 +44,7 @@
   {
    "id": 21,
    "name": "Play on different maps",
-   "completions": 45
+   "completions": 46
   },
   {
    "id": 9,
@@ -57,14 +57,19 @@
    "completions": 35
   },
   {
-   "id": 12,
-   "name": "Top5 points",
-   "completions": 31
-  },
-  {
    "id": 18,
    "name": "Win as different factions",
-   "completions": 26
+   "completions": 35
+  },
+  {
+   "id": 12,
+   "name": "Top5 points",
+   "completions": 33
+  },
+  {
+   "id": 19,
+   "name": "Beat a custom invasion",
+   "completions": 27
   },
   {
    "id": 24,
@@ -77,14 +82,9 @@
    "completions": 24
   },
   {
-   "id": 19,
-   "name": "Beat a custom invasion",
-   "completions": 23
-  },
-  {
    "id": 5,
    "name": "Kill bots with one-handed / spears / throwing",
-   "completions": 19
+   "completions": 20
   },
   {
    "id": 6,
