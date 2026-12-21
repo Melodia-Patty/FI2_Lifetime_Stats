@@ -1,5 +1,5 @@
 {
- "updated": 1797879710687,
+ "updated": 1797883311219,
  "quests": [
   {
    "id": 20,
@@ -7,14 +7,14 @@
    "completions": 87
   },
   {
-   "id": 10,
-   "name": "Beat waves",
+   "id": 1,
+   "name": "Kill bots",
    "completions": 82
   },
   {
-   "id": 1,
-   "name": "Kill bots",
-   "completions": 81
+   "id": 10,
+   "name": "Beat waves",
+   "completions": 82
   },
   {
    "id": 15,
