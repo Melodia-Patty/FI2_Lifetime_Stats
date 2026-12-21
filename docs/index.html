@@ -87,6 +87,7 @@ select:open{border-color:var(--accent-line)}
 .filters label select,.page-size-control label select,.page-size-control select{pointer-events:auto}
 .range-title{pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;transition:color .16s}
 .range-title:hover{color:#d3dac6}
+.range-control:has(.range-title:hover) select:not(:open){border-color:#252a23}
 select option{background-color:var(--opt-bg);color:var(--text)}
 select option:checked{background:var(--opt-sel) linear-gradient(var(--opt-sel),var(--opt-sel));color:var(--opt-text)}
 select option:hover{background:var(--opt-hl) linear-gradient(var(--opt-hl),var(--opt-hl));color:var(--opt-text)}
