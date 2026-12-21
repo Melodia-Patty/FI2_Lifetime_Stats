@@ -85,6 +85,8 @@ select:focus,select:focus-visible{outline:none}
 select:open{border-color:var(--accent-line)}
 .filters label,.page-size-control label{pointer-events:none}
 .filters label select,.page-size-control label select,.page-size-control select{pointer-events:auto}
+.range-title{pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;transition:color .16s}
+.range-title:hover{color:#d3dac6}
 select option{background-color:var(--opt-bg);color:var(--text)}
 select option:checked{background:var(--opt-sel) linear-gradient(var(--opt-sel),var(--opt-sel));color:var(--opt-text)}
 select option:hover{background:var(--opt-hl) linear-gradient(var(--opt-hl),var(--opt-hl));color:var(--opt-text)}
@@ -1250,7 +1252,7 @@ body::before{opacity:.08}
       </div>
     </div>
     <div class="filters">
-      <div class="faction-control range-control"><label>Period<select id="range"><option value="all" selected>All time</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="quarter">Last 3 months</option><option value="half">Last 6 months</option><option value="year">Last 12 months</option><option value="cmonth">This month</option></select></label><span class="custom" id="range-note"></span></div>
+      <div class="faction-control range-control"><label><span class="range-title" id="range-title">Period</span><select id="range"><option value="all" selected>All time</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="quarter">Last 3 months</option><option value="half">Last 6 months</option><option value="year">Last 12 months</option><option value="cmonth">This month</option></select></label><span class="custom" id="range-note"></span></div>
       <label>View stats<select id="mode"><option value="all">All</option><option value="as">As Defenders</option><option value="vs">Against Invaders</option></select></label>
       <div class="faction-control"><label>Faction<select id="faction"></select></label><span class="custom" id="custom"></span></div>
       <div class="page-size-control"><label for="page-size">Players per page</label><select id="page-size" aria-label="Players per page"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="all">Unlimited</option></select></div>
@@ -2155,7 +2157,7 @@ function factionSpreadHtml(key){
 }
 function rankNote(key){
   if(key === 'deaths') return 'No death run - ' + fmt(deathGoal) + ' kills in a row without dying';
-  if(key === 'slain') return slainMode === 'traitor' ? 'Defender players slain as a traitor' : slainMode === 'anti' ? 'Traitors slain by defenders - as defender' : slainMode === 'pvp' ? 'Kills during PVP after parties or mini-events' : 'All players slain - PVP, traitor and anti kills combined';
+  if(key === 'slain') return slainMode === 'traitor' ? 'Defender players slain as a traitor' : slainMode === 'anti' ? 'Traitors slain as defender' : slainMode === 'pvp' ? 'Kills during PVP after parties or mini-events' : 'All players slain - PVP, traitor and anti kills combined';
   if(key === 'score' && scoreMode === 'difficulty') return 'Extra points earned from kills on harder settings';
   if(key === 'score') return 'Score from kills, quests, bosses and wins';
   if(key === 'kills' && killsGroup) return killsGroupNote();
@@ -2473,6 +2475,12 @@ function applyRange(){
   $('range-note').textContent = result.note;
 }
 rangeSelect.addEventListener('change',() => fadeTo(() => {playUiSound('table');range = rangeSelect.value;applyRange();page=0;render();}));
+$('range-title').addEventListener('click',event => {
+  event.preventDefault();
+  const cycle = ['all','month','cmonth'].filter(value => rangeSelect.querySelector('option[value="' + value + '"]'));
+  rangeSelect.value = cycle[(cycle.indexOf(range) + 1) % cycle.length];
+  rangeSelect.dispatchEvent(new Event('change'));
+});
 const loadBaseline = name => fetch(name + '.json?' + Date.now(),{cache:'no-store'}).then(response => response.ok ? response.json() : null).catch(() => null);
 fillFactions();
 renderTabs();
