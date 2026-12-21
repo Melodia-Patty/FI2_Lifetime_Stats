@@ -1,5 +1,5 @@
 {
- "updated": 1797822145557,
+ "updated": 1797825710215,
  "quests": [
   {
    "id": 20,
@@ -74,12 +74,12 @@
   {
    "id": 24,
    "name": "Kill bots in nonstop mode",
-   "completions": 25
+   "completions": 26
   },
   {
    "id": 23,
    "name": "Kill bots on Hard or Risky",
-   "completions": 24
+   "completions": 25
   },
   {
    "id": 5,
