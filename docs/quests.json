@@ -1,5 +1,5 @@
 {
- "updated": 1797976913713,
+ "updated": 1797980520203,
  "quests": [
   {
    "id": 20,
@@ -9,7 +9,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 83
+   "completions": 84
   },
   {
    "id": 10,
@@ -52,13 +52,13 @@
    "completions": 46
   },
   {
-   "id": 12,
-   "name": "Top5 points",
-   "completions": 37
-  },
-  {
    "id": 13,
    "name": "Slay bosses",
+   "completions": 38
+  },
+  {
+   "id": 12,
+   "name": "Top5 points",
    "completions": 37
   },
   {
@@ -107,13 +107,13 @@
    "completions": 7
   },
   {
-   "id": 7,
-   "name": "Kill bots with every weapon type",
-   "completions": 0
-  },
-  {
    "id": 16,
    "name": "Use refills / wardrobes / open chests",
+   "completions": 1
+  },
+  {
+   "id": 7,
+   "name": "Kill bots with every weapon type",
    "completions": 0
   },
   {
