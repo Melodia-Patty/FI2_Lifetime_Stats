@@ -1,5 +1,5 @@
 {
- "updated": 1797951708358,
+ "updated": 1797955320381,
  "quests": [
   {
    "id": 20,
@@ -9,7 +9,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 82
+   "completions": 83
   },
   {
    "id": 10,
@@ -69,7 +69,7 @@
   {
    "id": 24,
    "name": "Kill bots in nonstop mode",
-   "completions": 30
+   "completions": 31
   },
   {
    "id": 19,
@@ -94,7 +94,7 @@
   {
    "id": 14,
    "name": "Slay end-game bosses",
-   "completions": 10
+   "completions": 11
   },
   {
    "id": 4,
