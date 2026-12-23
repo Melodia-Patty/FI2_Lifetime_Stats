@@ -1,5 +1,5 @@
 {
- "updated": 1798038126399,
+ "updated": 1798041751281,
  "quests": [
   {
    "id": 20,
@@ -29,7 +29,7 @@
   {
    "id": 11,
    "name": "Win games",
-   "completions": 59
+   "completions": 60
   },
   {
    "id": 8,
@@ -54,12 +54,12 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 40
+   "completions": 41
   },
   {
    "id": 12,
    "name": "Top5 points",
-   "completions": 37
+   "completions": 38
   },
   {
    "id": 18,
