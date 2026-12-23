@@ -1,10 +1,10 @@
 {
- "updated": 1797980520203,
+ "updated": 1797984131061,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 87
+   "completions": 88
   },
   {
    "id": 1,
@@ -54,7 +54,7 @@
   {
    "id": 13,
    "name": "Slay bosses",
-   "completions": 38
+   "completions": 39
   },
   {
    "id": 12,
