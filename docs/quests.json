@@ -1,5 +1,5 @@
 {
- "updated": 1798135319678,
+ "updated": 1798138909932,
  "quests": [
   {
    "id": 20,
@@ -9,7 +9,7 @@
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 88
+   "completions": 89
   },
   {
    "id": 10,
@@ -29,7 +29,7 @@
   {
    "id": 11,
    "name": "Win games",
-   "completions": 60
+   "completions": 62
   },
   {
    "id": 8,
@@ -94,7 +94,7 @@
   {
    "id": 14,
    "name": "Slay end-game bosses",
-   "completions": 12
+   "completions": 13
   },
   {
    "id": 4,
