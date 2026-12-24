@@ -1,15 +1,15 @@
 {
- "updated": 1798077718194,
+ "updated": 1798081310055,
  "quests": [
   {
    "id": 20,
    "name": "Beat different invasions",
-   "completions": 89
+   "completions": 91
   },
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 85
+   "completions": 86
   },
   {
    "id": 10,
