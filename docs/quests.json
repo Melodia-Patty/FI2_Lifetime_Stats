@@ -1,5 +1,5 @@
 {
- "updated": 1798178515461,
+ "updated": 1798182117700,
  "quests": [
   {
    "id": 20,
@@ -14,7 +14,7 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 83
+   "completions": 84
   },
   {
    "id": 15,
@@ -109,7 +109,7 @@
   {
    "id": 16,
    "name": "Use refills / wardrobes / open chests",
-   "completions": 2
+   "completions": 3
   },
   {
    "id": 7,
