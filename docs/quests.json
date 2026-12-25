@@ -1,5 +1,5 @@
 {
- "updated": 1798210913814,
+ "updated": 1798214512496,
  "quests": [
   {
    "id": 20,
@@ -109,7 +109,7 @@
   {
    "id": 16,
    "name": "Use refills / wardrobes / open chests",
-   "completions": 3
+   "completions": 4
   },
   {
    "id": 7,
