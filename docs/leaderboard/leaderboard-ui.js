@@ -36,6 +36,7 @@ const TABS = [['server', 'Server'], ['players', 'Players'], ['weapons', 'Weapons
 const SERVER_COLOR = '#a3c27c';
 const STREAK_FALLBACK_MONTHS = ['2026-12'];
 const CUSTOM_FACTION = 99;
+const BEATEN_NOTE = 'Maps beaten are counted from 1 January 2027.';
 const CUSTOM_COLUMNS = [['started', 'Games started'], ['kills', 'Kills'], ['deaths', 'Deaths'], ['waves', 'Waves beaten'], ['won', 'Games won']];
 const WEAPON_SHADES = ['#7cb9cf', '#8eb3d6', '#7f98e2'];
 const EVENTS_NOTE = 'During few events, various statistics were tracked and posted on Discord by Melodia.';
@@ -389,6 +390,7 @@ button.lb-open::after{content:"›";display:inline-block;margin-left:7px;color:v
 .lb-grid.wp .lb-list li{padding:5px 6px;margin:0 -6px}
 .lb-grid.wp .lb-list li:hover{background:color-mix(in srgb,var(--g) 15%,transparent)}
 
+.lb-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lb-modes{display:flex;flex:none;gap:2px;margin:0}
 .lb-modes button{padding:2px 7px;font:600 11px var(--display,inherit);letter-spacing:.03em;color:var(--dim,#9ba391);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:color .16s,background .16s,border-color .16s}
 .lb-modes button:hover{color:var(--accent-bright,#f0d58e)}
@@ -527,7 +529,7 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     return cache.get(f);
   };
 
-  const state = { index: null, month: null, data: null, tab: 'server', modes: {}, scope: { ...SCOPE_DEFAULT }, failed: false };
+  const state = { index: null, month: null, data: null, tab: 'server', modes: {}, maps: 'played', scope: { ...SCOPE_DEFAULT }, failed: false };
   const lb = createModal('Server', 'Leaderboard');
   const cm = createModal('Custom', 'Invasions');
   cm.root.classList.add('lb-custom');
@@ -543,14 +545,14 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     const table = el('div', { className: 'lb-ctw' }, el('div', { className: 'lb-ct' },
       el('div', { className: 'lb-cr lb-ch' }, el('span', { textContent: inv ? 'Invasion' : 'Scenario' }), ...CUSTOM_COLUMNS.map(([, n]) => el('span', { textContent: n }))),
       ...rows.map((r, i) => el('div', { className: 'lb-cr' }, el('span', {}, el('i', { textContent: i + 1 }), r.name), ...CUSTOM_COLUMNS.map(([k]) => el('span', { textContent: fmt(r[k] || 0) }))))));
-    cm.body.replaceChildren(
+    cm.body.replaceChildren(...[
       el('p', { className: 'lb-muted', textContent: `${monthName(d.id)} - custom ${inv ? 'invasions' : 'scenarios'} with at least one started game` }),
       d.custom_from ? el('p', { className: 'lb-expl', textContent: `Custom ${inv ? 'invasion' : 'defender'} stats are counted from ${day(d.custom_from)}.` }) : null,
-      rows.length ? table : el('p', { className: 'lb-muted', textContent: `No custom ${inv ? 'invasion' : 'defender'} games recorded yet.` }));
+      rows.length ? table : el('p', { className: 'lb-muted', textContent: `No custom ${inv ? 'invasion' : 'defender'} games recorded yet.` })].filter(Boolean));
     cm.open();
   };
 
-  const openRanking = (main, accent, rows, value, tip, name, who) => {
+  const openRanking = (main, accent, rows, value, tip, name, who, opts = {}) => {
     const d = state.data;
     if (!d) return;
     const pages = Math.max(1, Math.ceil(rows.length / LIST_PREVIEW));
@@ -559,14 +561,44 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
       const from = page * LIST_PREVIEW;
       const prev = el('button', { type: 'button', className: 'lb-pg', textContent: '‹', ariaLabel: 'Previous page', disabled: page === 0, onclick: () => { sfx('rank'); page -= 1; draw(); } });
       const next = el('button', { type: 'button', className: 'lb-pg', textContent: '›', ariaLabel: 'Next page', disabled: page >= pages - 1, onclick: () => { sfx('rank'); page += 1; draw(); } });
-      pg.body.replaceChildren(
-        el('p', { className: 'lb-muted', textContent: `${monthName(d.id)} - top ${rows.length}` }),
+      pg.body.replaceChildren(...[
+        el('div', { className: 'lb-mrow' }, el('p', { className: 'lb-muted', textContent: `${monthName(d.id)} - ${opts.label || `top ${rows.length}`}` }), opts.tools || null),
+        opts.note ? el('p', { className: 'lb-expl', textContent: opts.note }) : null,
         list(rows.slice(from, from + LIST_PREVIEW), name || ((r) => known(r.name) || `#${r.id}`), value, !!who, tip, null, from),
-        pages > 1 ? el('div', { className: 'lb-pager' }, prev, el('span', { textContent: `${from + 1}–${Math.min(rows.length, from + LIST_PREVIEW)} of ${rows.length}` }), next) : null);
+        pages > 1 ? el('div', { className: 'lb-pager' }, prev, el('span', { textContent: `${from + 1}–${Math.min(rows.length, from + LIST_PREVIEW)} of ${rows.length}` }), next) : null].filter(Boolean));
     };
     pg.setTitle(main, accent);
     draw();
     pg.open();
+  };
+
+  const mapModes = (repaint) => el('div', { className: 'lb-modes' }, [['played', 'Played'], ['beaten', 'Beaten']].map(([k, n]) =>
+    el('button', { type: 'button', textContent: n, className: k === state.maps ? 'on' : '', onclick: () => { if (k === state.maps) return; sfx('table'); state.maps = k; repaint(); } })));
+  const mapView = (d) => {
+    const beaten = state.maps === 'beaten';
+    const total = beaten ? d.totals.maps_beaten : d.totals.maps_played;
+    return { beaten, rows: (beaten ? d.beaten : d.maps) || [], tip: (r) => pctText(r.v, total, `all maps ${state.maps}`) };
+  };
+  const mapName = (r) => known(r.name) || `#${r.id}`;
+  const openMaps = (sync) => {
+    const v = mapView(state.data);
+    openRanking('Maps', '', v.rows, (r) => fmt(r.v), v.tip, mapName, false, {
+      label: `${v.rows.length} maps ${state.maps}`,
+      tools: mapModes(() => { sync(); openMaps(sync); }),
+      note: v.beaten ? BEATEN_NOTE : null,
+    });
+  };
+  const mapsCard = () => {
+    const box = el('section', { className: 'lb-card', style: `--g:${SERVER_COLOR}` });
+    const paint = () => {
+      const v = mapView(state.data);
+      const title = el('button', { type: 'button', className: 'lb-open lb-card-t', textContent: 'Maps', title: 'Show all maps', onclick: () => { sfx('rank'); openMaps(paint); } });
+      box.replaceChildren(...[el('h4', { className: 'lb-card-h' }, title, mapModes(paint)),
+        v.beaten ? el('p', { className: 'lb-expl', textContent: BEATEN_NOTE }) : null,
+        list(v.rows.slice(0, LIST_PREVIEW), mapName, (r) => fmt(r.v), false, v.tip)].filter(Boolean));
+    };
+    paint();
+    return box;
   };
 
   const btn = el('button', { type: 'button', className: 'lb-btn', title: 'Server leaderboard', ariaLabel: 'Open server leaderboard' });
@@ -739,9 +771,9 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
       const kt = t.kills > 0 ? t.kills : 0;
       const popTotal = (d.popular || []).reduce((a, r) => a + r.v, 0);
       const cards = [
-        card('Maps played', list(d.maps.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.maps_played, 'all maps played')), SERVER_COLOR, '', d.maps.length > LIST_PREVIEW ? () => openRanking('Maps', 'played', d.maps, (r) => fmt(r.v), (r) => pctText(r.v, t.maps_played, 'all maps played')) : null),
-        card('Heroes', list(d.heroes.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.heroes_played, 'all heroes played')), SERVER_COLOR, '', d.heroes.length > LIST_PREVIEW ? () => openRanking('Heroes', 'played', d.heroes, (r) => fmt(r.v), (r) => pctText(r.v, t.heroes_played, 'all heroes played')) : null),
-        card('Units', list(d.units.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.units_played, 'all units played')), SERVER_COLOR, '', d.units.length > LIST_PREVIEW ? () => openRanking('Units', 'played', d.units, (r) => fmt(r.v), (r) => pctText(r.v, t.units_played, 'all units played')) : null),
+        mapsCard(),
+        card('Heroes', list(d.heroes.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.heroes_played, 'all heroes played')), SERVER_COLOR, '', d.heroes.length > LIST_PREVIEW ? () => openRanking('Heroes', 'played', d.heroes, (r) => fmt(r.v), (r) => pctText(r.v, t.heroes_played, 'all heroes played'), mapName, false, { label: `${d.heroes.length} heroes played` }) : null),
+        card('Units', list(d.units.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.units_played, 'all units played')), SERVER_COLOR, '', d.units.length > LIST_PREVIEW ? () => openRanking('Units', 'played', d.units, (r) => fmt(r.v), (r) => pctText(r.v, t.units_played, 'all units played'), mapName, false, { label: `${d.units.length} units played` }) : null),
         card('Defenders played', list(d.defenders, factionName(names.defenders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills'), (r) => (r.id === CUSTOM_FACTION ? () => openCustom('def') : null)), SERVER_COLOR),
         card('Invasions faced', list(d.invaders, factionName(names.invaders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills'), (r) => (r.id === CUSTOM_FACTION ? () => openCustom('inv') : null)), SERVER_COLOR)];
       if (Array.isArray(d.popular)) cards.push(card('Popular Weapons', list(d.popular.slice(0, TOP), (r) => WEAPONS[r.id] || r.id, (r) => `${fmt(r.v)} kills`, false, (r) => pctText(r.v, popTotal, 'all kills')), SERVER_COLOR));
