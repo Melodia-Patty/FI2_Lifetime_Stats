@@ -1,5 +1,5 @@
 {
- "updated": 1798732913794,
+ "updated": 1798736517945,
  "quests": [
   {
    "id": 1,
@@ -12,19 +12,19 @@
    "completions": 95
   },
   {
+   "id": 10,
+   "name": "Beat waves",
+   "completions": 93
+  },
+  {
    "id": 15,
    "name": "Open leg boxes",
    "completions": 93
   },
   {
-   "id": 10,
-   "name": "Beat waves",
-   "completions": 92
-  },
-  {
    "id": 11,
    "name": "Win games",
-   "completions": 72
+   "completions": 73
   },
   {
    "id": 3,
