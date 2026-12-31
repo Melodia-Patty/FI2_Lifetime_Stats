@@ -580,27 +580,14 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
     return { beaten, rows: (beaten ? d.beaten : d.maps) || [], tip: (r) => pctText(r.v, total, `all maps ${state.maps}`) };
   };
   const mapName = (r) => known(r.name) || `#${r.id}`;
-  const openMaps = (sync) => {
+  const openMaps = () => {
     const v = mapView(state.data);
     openRanking('Maps', '', v.rows, (r) => fmt(r.v), v.tip, mapName, false, {
       label: `${v.rows.length} maps ${state.maps}`,
-      tools: mapModes(() => { sync(); openMaps(sync); }),
+      tools: mapModes(openMaps),
       note: v.beaten ? BEATEN_NOTE : null,
     });
   };
-  const mapsCard = () => {
-    const box = el('section', { className: 'lb-card', style: `--g:${SERVER_COLOR}` });
-    const paint = () => {
-      const v = mapView(state.data);
-      const title = el('button', { type: 'button', className: 'lb-open lb-card-t', textContent: 'Maps', title: 'Show all maps', onclick: () => { sfx('rank'); openMaps(paint); } });
-      box.replaceChildren(...[el('h4', { className: 'lb-card-h' }, title, mapModes(paint)),
-        v.beaten ? el('p', { className: 'lb-expl', textContent: BEATEN_NOTE }) : null,
-        list(v.rows.slice(0, LIST_PREVIEW), mapName, (r) => fmt(r.v), false, v.tip)].filter(Boolean));
-    };
-    paint();
-    return box;
-  };
-
   const btn = el('button', { type: 'button', className: 'lb-btn', title: 'Server leaderboard', ariaLabel: 'Open server leaderboard' });
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5v1.2A2.8 2.8 0 0 0 8 10M16 6h2.5v1.2A2.8 2.8 0 0 1 16 10M12 13v4M9 20h6M10 17h4"/></svg><span>Leaderboard</span>';
   const tools = el('div', { className: 'lb-tools' });
@@ -771,7 +758,7 @@ export function initLeaderboard({ before, base = new URL('./', import.meta.url).
       const kt = t.kills > 0 ? t.kills : 0;
       const popTotal = (d.popular || []).reduce((a, r) => a + r.v, 0);
       const cards = [
-        mapsCard(),
+        card('Maps played', list(d.maps.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.maps_played, 'all maps played')), SERVER_COLOR, '', () => { state.maps = 'played'; openMaps(); }, true),
         card('Heroes', list(d.heroes.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.heroes_played, 'all heroes played')), SERVER_COLOR, '', d.heroes.length > LIST_PREVIEW ? () => openRanking('Heroes', 'played', d.heroes, (r) => fmt(r.v), (r) => pctText(r.v, t.heroes_played, 'all heroes played'), mapName, false, { label: `${d.heroes.length} heroes played` }) : null),
         card('Units', list(d.units.slice(0, LIST_PREVIEW), named, (r) => fmt(r.v), false, (r) => pctText(r.v, t.units_played, 'all units played')), SERVER_COLOR, '', d.units.length > LIST_PREVIEW ? () => openRanking('Units', 'played', d.units, (r) => fmt(r.v), (r) => pctText(r.v, t.units_played, 'all units played'), mapName, false, { label: `${d.units.length} units played` }) : null),
         card('Defenders played', list(d.defenders, factionName(names.defenders), (r) => `${fmt(r.kills)} kills`, false, (r) => pctText(r.kills, kt, 'all kills'), (r) => (r.id === CUSTOM_FACTION ? () => openCustom('def') : null)), SERVER_COLOR),
