@@ -1,5 +1,5 @@
 {
- "updated": 1798736517945,
+ "updated": 1798740141315,
  "quests": [
   {
    "id": 1,
@@ -34,7 +34,7 @@
   {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
-   "completions": 58
+   "completions": 59
   },
   {
    "id": 8,
@@ -119,7 +119,7 @@
   {
    "id": 22,
    "name": "Spawn as different heroes",
-   "completions": 2
+   "completions": 3
   },
   {
    "id": 7,
