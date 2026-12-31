@@ -1148,6 +1148,12 @@ body::before{opacity:.08}
 .pm-range{display:inline-flex;flex-wrap:wrap;gap:1px}
 .pm-range-btn{padding:2px 7px;font:inherit;font-size:11px;letter-spacing:.02em;color:var(--dim);background:transparent;border:0;border-radius:5px;cursor:pointer;opacity:.7;transition:color .15s,background .15s,opacity .15s}
 .pm-range-btn:hover,.pm-range-btn:focus-visible{opacity:1;color:var(--accent-bright)}
+.pm-map-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pm-map-head h3{flex:1}
+.pm-map-btn{padding:2px 7px;font:inherit;font-size:11px;color:var(--dim);background:transparent;border:0;border-radius:5px;cursor:pointer}
+.pm-map-btn:hover,.pm-map-btn:focus-visible{color:var(--accent-bright)}
+.pm-map-btn.active{color:var(--accent-bright);background:rgba(216,185,111,.12)}
+.pm-map-note{margin:0 0 8px;font-size:11px;color:var(--dim)}
 .pm-range-btn.active{opacity:1;color:var(--accent-bright);background:rgba(216,185,111,.12)}
 .pm-range-note{flex-basis:100%;margin-top:-4px;min-height:14px;color:var(--dim);font-size:11px;line-height:14px;opacity:.8}
 .pm-name .pm-cat{margin-left:8px;font-size:.55em}
@@ -1839,7 +1845,16 @@ function playUiSound(kind){
 }
 const numberTitle = number => Math.abs(number) >= 1000 ? ' title="' + esc(fmt(number)) + '"' : '';
 const compactHtml = (tag,number) => '<' + tag + numberTitle(number) + '>' + fmtCompact(number) + '</' + tag + '>';
-const COUNT_KEYS = ['heroTypes','unitTypes','mapTypes'];
+const COUNT_KEYS = ['heroTypes','unitTypes','mapTypes','beatenTypes'];
+let mapMode = 'played';
+function mapsSection(player,ready){
+  const beaten = mapMode === 'beaten';
+  const heading = typesHeading(player,'Maps',beaten ? 'beatenTypes' : 'mapTypes','Different maps ' + mapMode,'map','maps');
+  const buttons = [['played','Played'],['beaten','Beaten']].map(([key,label]) => '<button type="button" class="pm-map-btn' + (key === mapMode ? ' active' : '') + '" data-map="' + key + '" aria-pressed="' + (key === mapMode) + '">' + label + '</button>').join('');
+  const note = beaten ? '<p class="pm-map-note">Maps beaten are counted from 1 January 2027.</p>' : '';
+  const rows = favoriteRows(beaten ? player.beaten : player.maps,beaten ? 'No maps beaten yet' : 'No maps recorded yet',beaten ? 'b' : 'm',Number(player[beaten ? 'beatenPlays' : 'mapPlays']) || 0,'times ' + mapMode,'all maps ' + mapMode,ready);
+  return '<div class="pm-map-head">' + heading + '<span class="pm-range" role="group" aria-label="Maps view">' + buttons + '</span></div>' + note + rows;
+}
 const FACTION_STAT_WORDS = {score:'score earned',kills:'kills',deaths:'deaths',waves:'waves survived',wins:'wins'};
 function rankTrigger(key,label,rankLabel,note){
   return '<span class="pm-rank-trigger" role="button" tabindex="0" data-rank="' + esc(key) + '" data-rank-label="' + esc(rankLabel) + '" data-note="' + esc(note || '') + '" aria-label="' + esc('Open top 10 players for ' + rankLabel) + '">' + esc(label) + '</span>';
@@ -1930,7 +1945,7 @@ function favoriteRows(list,emptyText,kind,total,verb,totalLabel,ready){
     const name = String(item.name ?? 'Unknown');
     const count = Number(item.count) || 0;
     const share = shareText(count,total);
-    const note = 'Played ' + fmt(count) + ' ' + plural(count,'time','times') + (share ? ' - ' + share + ' of ' + totalLabel : '');
+    const note = (kind === 'b' ? 'Beaten ' : 'Played ') + fmt(count) + ' ' + plural(count,'time','times') + (share ? ' - ' + share + ' of ' + totalLabel : '');
     const label = ready && item.id != null ? rankTrigger('ent:' + kind + ':' + item.id,name,name + ' ' + verb,note) : esc(name);
     return '<div class="pm-bar"><span>' + label + '</span><div class="pm-track"><i style="width:' + (count / top * 100).toFixed(1) + '%"></i></div>' + compactHtml('b',count) + '</div>';
   }).join('');
@@ -2010,7 +2025,7 @@ function topSpawns(group,kind){
 }
 const sumCounts = group => Object.values(group).reduce((total,amount) => total + amount,0);
 function withSpawns(player,groups){
-  return Object.assign({},player,{heroTypes:Object.keys(groups.h).length,unitTypes:Object.keys(groups.n).length,mapTypes:Object.keys(groups.m).length,heroSpawns:sumCounts(groups.h),unitSpawns:sumCounts(groups.n),mapPlays:sumCounts(groups.m),fav:{h:topSpawns(groups.h,'h'),n:topSpawns(groups.n,'n')},maps:topSpawns(groups.m,'m')});
+  return Object.assign({},player,{heroTypes:Object.keys(groups.h).length,unitTypes:Object.keys(groups.n).length,mapTypes:Object.keys(groups.m).length,heroSpawns:sumCounts(groups.h),unitSpawns:sumCounts(groups.n),mapPlays:sumCounts(groups.m),beatenTypes:Object.keys(groups.b || {}).length,beatenPlays:sumCounts(groups.b || {}),beaten:topSpawns(groups.b || {},'m'),fav:{h:topSpawns(groups.h,'h'),n:topSpawns(groups.n,'n')},maps:topSpawns(groups.m,'m')});
 }
 function buildPanel(name){
   if(panelCache[name]) return panelCache[name];
@@ -2024,7 +2039,7 @@ function buildPanel(name){
       if(panel.baseSpawns){
         const now = spawnsNow.players[player.id] || {};
         const before = panel.baseSpawns[player.id] || {};
-        groups = {h:diffNumbers(now.h,before.h),n:diffNumbers(now.n,before.n),m:diffNumbers(now.m,before.m)};
+        groups = {h:diffNumbers(now.h,before.h),n:diffNumbers(now.n,before.n),m:diffNumbers(now.m,before.m),b:diffNumbers(now.b,before.b)};
         panel.spawns.set(String(player.id),groups);
       }
       return withSpawns(player,groups);
@@ -2071,7 +2086,7 @@ function renderPlayer(keepFocus){
   $('player-body').innerHTML = '<div class="pm-head"><h2 class="pm-name" id="pm-name">' + esc(player.name || 'Unknown player') + cat + '</h2><span class="pm-meta"><span class="pm-range" role="group" aria-label="Stats period">' + rangeButtons + '</span></span><span class="pm-range-note">' + (panel.note ? esc(panel.note) : '&nbsp;') + '</span></div>' +
     '<div class="pm-cards">' + cards + '</div>' +
     '<div class="pm-grid pm-primary"><section class="pm-section">' + sectionTitle('Overview','score','Score',scorePerKillNote,value('score')) + details + '</section><section class="pm-section">' + sectionTitle('Kills by weapon','kills','Kills',topWeaponNote,value('kills')) + weapons + '</section><section class="pm-section">' + sectionTitle('Activity','activityTotal','Total activity','Sum of the activities below, excluding joins, anvils, refills and wardrobes',activityTotal) + activity + '</section></div>' +
-    '<div class="pm-grid pm-fav"><section class="pm-section">' + typesHeading(player,'Favourite heroes','heroTypes','Different heroes played','hero','heroes') + favoriteRows(fav.h,'No spawns recorded yet','h',value('heroSpawns'),'spawns','all heroes played',spawnsReady) + '</section><section class="pm-section">' + typesHeading(player,'Favourite units','unitTypes','Different units played','unit','units') + favoriteRows(fav.n,'No spawns recorded yet','n',value('unitSpawns'),'spawns','all units played',spawnsReady) + '</section><section class="pm-section">' + typesHeading(player,'Most played maps','mapTypes','Different maps played','map','maps') + favoriteRows(player.maps,'No maps recorded yet','m',value('mapPlays'),'times played','all maps played',spawnsReady) + '</section></div>' +
+    '<div class="pm-grid pm-fav"><section class="pm-section">' + typesHeading(player,'Favourite heroes','heroTypes','Different heroes played','hero','heroes') + favoriteRows(fav.h,'No spawns recorded yet','h',value('heroSpawns'),'spawns','all heroes played',spawnsReady) + '</section><section class="pm-section">' + typesHeading(player,'Favourite units','unitTypes','Different units played','unit','units') + favoriteRows(fav.n,'No spawns recorded yet','n',value('unitSpawns'),'spawns','all units played',spawnsReady) + '</section><section class="pm-section">' + mapsSection(player,spawnsReady) + '</section></div>' +
     '<div class="pm-grid"><section class="pm-section">' + typesHeading(player,'As defenders','facTypes:as','Different defender factions played','defender faction played','defender factions played') + factionRows(player,'as',DEFENDER_FACTIONS) + '</section><section class="pm-section">' + typesHeading(player,'Against invaders','facTypes:vs','Different invader factions faced','invader faction faced','invader factions faced') + factionRows(player,'vs',INVADER_FACTIONS) + '</section></div>';
   hideTip();
   if(keepFocus){
@@ -2356,6 +2371,15 @@ tip.addEventListener('click',event => {
   if(direction === 'me') setRankPage(rankMyPage(rankTipState.key));
   else if(direction === 'top') setRankPage(0);
   else setRankPage(rankTipState.page + Number(direction));
+});
+modal.addEventListener('click',event => {
+  const button = event.target.closest('.pm-map-btn[data-map]');
+  if(!button || !modal.contains(button) || button.dataset.map === mapMode) return;
+  playUiSound('rank');
+  mapMode = button.dataset.map;
+  hideTip();
+  renderPlayer();
+  modal.querySelector('.pm-map-btn.active').focus();
 });
 modal.addEventListener('click',event => {
   const button = event.target.closest('.pm-range-btn[data-range]');
