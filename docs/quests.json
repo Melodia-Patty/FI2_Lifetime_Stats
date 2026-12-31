@@ -1,5 +1,5 @@
 {
- "updated": 1798754539302,
+ "updated": 1798758125671,
  "quests": [
   {
    "id": 1,
@@ -7,14 +7,14 @@
    "completions": 98
   },
   {
-   "id": 20,
-   "name": "Beat different invasions",
+   "id": 10,
+   "name": "Beat waves",
    "completions": 95
   },
   {
-   "id": 10,
-   "name": "Beat waves",
-   "completions": 93
+   "id": 20,
+   "name": "Beat different invasions",
+   "completions": 95
   },
   {
    "id": 15,
