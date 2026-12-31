@@ -3,9 +3,10 @@ const ROOT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv
 const DOCS = ROOT + '/docs', SNAPS = ROOT + '/snapshots', OUT = DOCS + '/leaderboard';
 const nowArg = process.argv.indexOf('--now');
 
-const TOP_N = 100, TOP_WEAPON = 100, TOP_LIST = 100, TOP_PODIUM = 3, TOP_TIES = 15, DAY_MS = 86400000;
-const VERSION = 10;
+const TOP_N = 100, TOP_WEAPON = 100, TOP_PODIUM = 3, TOP_TIES = 15, DAY_MS = 86400000;
+const VERSION = 11;
 const FACTION_LIMIT = 12;
+const BEATEN_SINCE = Date.UTC(2027, 0, 1);
 const CUSTOM_SINCE = Date.UTC(2026, 11, 15);
 let CUSTOM_NAMES = { inv: {}, def: {} };
 const CUSTOM_OTHERS = 'Others';
@@ -106,6 +107,7 @@ function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames,
   const exPlayed = diffGames(endGames && endGames.played, baseGames && baseGames.played);
   const exWon = diffGames(endGames && endGames.won, baseGames && baseGames.won);
   for (const [scene, v] of Object.entries(exPlayed)) sp.m[scene] = Math.max(sp.m[scene] || 0, v);
+  const exBeaten = diffGames(endGames && endGames.beaten, baseGames && baseGames.beaten);
   const bestWins = {};
   for (const r of rows) for (const [fid, o] of Object.entries(r.fac.vs)) bestWins[fid] = Math.max(bestWins[fid] || 0, o.wins);
   const sumOf = (o) => Object.values(o).reduce((a, v) => a + v, 0);
@@ -115,10 +117,11 @@ function summarize(baseRows, endRows, baseSp, endSp, names, baseGames, endGames,
   return {
     totals: { kills: sum('kills'), waves: sum('waves'), wins: sum('wins'), quests: sum('quests'), bosses: sum('bosses'), finals: sum('finals'),
       chests: sum('chests'), headshots: sum('headshots'), score: sum('score'), active_players: rows.length,
-      games_won: Math.max(sumOf(bestWins), sumOf(exWon)), maps_played: sumOf(sp.m), heroes_played: sumOf(sp.h), units_played: sumOf(sp.n), waves_global: exWaves, waves_est: rows.reduce((a, r) => Math.max(a, r.waves), 0) },
+      games_won: Math.max(sumOf(bestWins), sumOf(exWon)), maps_played: sumOf(sp.m), heroes_played: sumOf(sp.h), units_played: sumOf(sp.n), maps_beaten: sumOf(exBeaten), waves_global: exWaves, waves_est: rows.reduce((a, r) => Math.max(a, r.waves), 0) },
     champs,
     players, weapons, popular,
-    maps: rankMap(sp.m, names && names.m, TOP_LIST), heroes: rankMap(sp.h, names && names.h, TOP_LIST, IGNORED_TROOPS), units: rankMap(sp.n, names && names.n, TOP_LIST, IGNORED_TROOPS),
+    maps: rankMap(sp.m, names && names.m, Infinity), heroes: rankMap(sp.h, names && names.h, Infinity, IGNORED_TROOPS), units: rankMap(sp.n, names && names.n, Infinity, IGNORED_TROOPS),
+    beaten: rankMap(exBeaten, names && names.m, Infinity), beaten_from: BEATEN_SINCE,
     defenders: faction('as'), invaders: faction('vs'),
     custom: {
       inv: customBoard(endGames && endGames.custom && endGames.custom.inv, customBase && customBase.custom && customBase.custom.inv, CUSTOM_NAMES.inv),

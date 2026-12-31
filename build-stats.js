@@ -33,6 +33,7 @@ const CUSTOM_DEF_NAMES = {2: 'Gamblers', 10: 'Jedi', 11: 'Survivors'};
 
 const GAMES_PLAYED_BASE = 12000000; 
 const GAMES_WON_BASE = 12500000; 
+const MAP_WON_BASE = 16000000;
 const QUEST_NAMES = ['Kill bots', 'Kill bots as Recruit/Soldier', 'Hit headshots', 'Kill bots with bows / crossbows / firearms', 'Kill bots with one-handed / spears / throwing', 'Kill bots with two-handed / polearms / magic', 'Kill bots with every weapon type', 'Kills without dying', 'Kills with max 1 death', 'Beat waves', 'Win games', 'Top5 points', 'Slay bosses', 'Slay end-game bosses', 'Open leg boxes', 'Use refills / wardrobes / open chests', 'Buff allies as a wizard', 'Win as different factions', 'Beat a custom invasion', 'Beat different invasions', 'Play on different maps', 'Spawn as different heroes', 'Kill bots on Hard or Risky', 'Kill bots in nonstop mode', 'Kill bots with 1 life per wave'];
 const HERO_NAME_SHIFT_FIRST = 1079;
 const HERO_NAME_SHIFT_LAST = 1790;
@@ -136,7 +137,7 @@ function writeJson(file, value) {
   fs.writeFileSync(file, JSON.stringify(value));
 }
 function numericRows(rows) {
-  return rows.map(({fav, maps: mostPlayed, ...numeric}) => numeric);
+  return rows.map(({fav, maps: mostPlayed, beaten, ...numeric}) => numeric);
 }
 function listSnapshotDays(directory) {
   if (!fs.existsSync(directory)) return [];
@@ -203,7 +204,8 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
   const maps = {};
   const mapNames = {};
   const questCompletions = QUEST_NAMES.map(() => 0);
-  const games = {played: {}, won: {}, waves: 0, custom: {inv: {}, def: {}}};
+  const games = {played: {}, won: {}, waves: 0, custom: {inv: {}, def: {}}, beaten: {}};
+  const beaten = {};
   const customByPlayer = {};
   for (const dump of dumps) {
     for (const [rawKey, value] of Object.entries(dump)) {
@@ -251,6 +253,14 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
           const sides = (customByPlayer[id] ||= {inv: {}, def: {}});
           const entry = (sides[isDef ? 'def' : 'inv'][Math.floor(rest / FACTION_STEP)] ||= {kills: 0, deaths: 0, waves: 0, wins: 0});
           entry[label] += Number(value) || 0;
+        }
+        continue;
+      }
+      if (field >= MAP_WON_BASE && field < MAP_WON_BASE + MAP_RANGE) {
+        const scene = field - MAP_WON_BASE;
+        if (!EXCLUDED_SCENES.has(scene)) {
+          const target = id === '0' ? games.beaten : (beaten[id] ||= {});
+          target[scene] = (target[scene] || 0) + (Number(value) || 0);
         }
         continue;
       }
@@ -335,6 +345,9 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
     row.mapPlays = sumValues(maps[id] || {});
     row.fav = {h: favorites(playerSpawns.h, true), n: favorites(playerSpawns.n, false)};
     row.maps = topMaps(maps[id]);
+    row.beatenTypes = countTypes(beaten[id] || {});
+    row.beatenPlays = sumValues(beaten[id] || {});
+    row.beaten = topMaps(beaten[id]);
     row.fac = factionStats[id] || {as: {}, vs: {}};
     const customSides = customByPlayer[id] || {inv: {}, def: {}};
     row.cust = {inv: customRows(customSides.inv, CUSTOM_INV_NAMES), def: customRows(customSides.def, CUSTOM_DEF_NAMES)};
@@ -344,8 +357,8 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
     console.error('no players parsed, keeping previous stats.json');
     process.exit(1);
   }
-  const boards = {h: {}, n: {}, m: {}};
-  const shownEntities = {h: new Set(), n: new Set(), m: new Set()};
+  const boards = {h: {}, n: {}, m: {}, b: {}};
+  const shownEntities = {h: new Set(), n: new Set(), m: new Set(), b: new Set()};
   const playerNames = new Map(rows.map(row => [row.id, row.name]));
   const addToBoard = (kind, entity, playerId, amount) => {
     if (amount <= 0) return;
@@ -357,11 +370,13 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
     for (const [troop, amount] of Object.entries(playerSpawns.h)) addToBoard('h', troop, row.id, amount);
     for (const [troop, amount] of Object.entries(playerSpawns.n)) addToBoard('n', troop, row.id, amount);
     for (const [scene, amount] of Object.entries(maps[row.id] || {})) addToBoard('m', scene, row.id, amount);
+    for (const [scene, amount] of Object.entries(beaten[row.id] || {})) addToBoard('b', scene, row.id, amount);
     row.fav.h.forEach(item => shownEntities.h.add(String(item.id)));
     row.fav.n.forEach(item => shownEntities.n.add(String(item.id)));
     row.maps.forEach(item => shownEntities.m.add(String(item.id)));
+    row.beaten.forEach(item => shownEntities.b.add(String(item.id)));
   }
-  const tops = {h: {}, n: {}, m: {}};
+  const tops = {h: {}, n: {}, m: {}, b: {}};
   for (const kind of Object.keys(boards)) {
     for (const entity of shownEntities[kind]) {
       const board = boards[kind][entity];
@@ -375,12 +390,12 @@ function updatePeriods({root, rows, spawnPlayers, since, updated, previous, prev
   const positiveOnly = group => Object.fromEntries(Object.entries(group).filter(([, amount]) => amount > 0));
   for (const row of rows) {
     const playerSpawns = spawns[row.id] || {h: {}, n: {}};
-    const entry = {h: positiveOnly(playerSpawns.h), n: positiveOnly(playerSpawns.n), m: positiveOnly(maps[row.id] || {})};
-    if (Object.keys(entry.h).length + Object.keys(entry.n).length + Object.keys(entry.m).length === 0) continue;
+    const entry = {h: positiveOnly(playerSpawns.h), n: positiveOnly(playerSpawns.n), m: positiveOnly(maps[row.id] || {}), b: positiveOnly(beaten[row.id] || {})};
+    if (Object.keys(entry.h).length + Object.keys(entry.n).length + Object.keys(entry.m).length + Object.keys(entry.b).length === 0) continue;
     spawnPlayers[row.id] = entry;
     for (const troop of Object.keys(entry.h)) spawnNames.h[troop] = troopName(Number(troop), true);
     for (const troop of Object.keys(entry.n)) spawnNames.n[troop] = troopName(Number(troop), false);
-    for (const scene of Object.keys(entry.m)) spawnNames.m[scene] = MAPS[scene] || mapNames[scene] || 'Map #' + scene;
+    for (const scene of [...Object.keys(entry.m), ...Object.keys(entry.b)]) spawnNames.m[scene] = MAPS[scene] || mapNames[scene] || 'Map #' + scene;
   }
   let since = Date.now();
   const previous = readJson('docs/stats.json');
