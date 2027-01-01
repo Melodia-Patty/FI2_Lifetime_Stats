@@ -1,15 +1,15 @@
 {
- "updated": 1798840908914,
+ "updated": 1798844552177,
  "quests": [
   {
    "id": 1,
    "name": "Kill bots",
-   "completions": 100
+   "completions": 101
   },
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 99
+   "completions": 100
   },
   {
    "id": 20,
@@ -29,7 +29,7 @@
   {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
-   "completions": 66
+   "completions": 69
   },
   {
    "id": 3,
@@ -119,7 +119,7 @@
   {
    "id": 22,
    "name": "Spawn as different heroes",
-   "completions": 4
+   "completions": 5
   },
   {
    "id": 7,
