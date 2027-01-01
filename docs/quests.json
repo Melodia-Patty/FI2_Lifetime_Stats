@@ -1,5 +1,5 @@
 {
- "updated": 1798819313296,
+ "updated": 1798822911708,
  "quests": [
   {
    "id": 1,
@@ -9,7 +9,7 @@
   {
    "id": 10,
    "name": "Beat waves",
-   "completions": 95
+   "completions": 96
   },
   {
    "id": 20,
@@ -27,14 +27,14 @@
    "completions": 73
   },
   {
+   "id": 2,
+   "name": "Kill bots as Recruit/Soldier",
+   "completions": 64
+  },
+  {
    "id": 3,
    "name": "Hit headshots",
    "completions": 63
-  },
-  {
-   "id": 2,
-   "name": "Kill bots as Recruit/Soldier",
-   "completions": 62
   },
   {
    "id": 8,
