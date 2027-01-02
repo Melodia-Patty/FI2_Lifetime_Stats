@@ -1,5 +1,5 @@
 {
- "updated": 1798851713706,
+ "updated": 1798855330143,
  "quests": [
   {
    "id": 1,
@@ -29,7 +29,7 @@
   {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
-   "completions": 69
+   "completions": 70
   },
   {
    "id": 3,
