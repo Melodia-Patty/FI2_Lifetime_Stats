@@ -1,5 +1,5 @@
 {
- "updated": 1798905709191,
+ "updated": 1798909304213,
  "quests": [
   {
    "id": 1,
@@ -19,7 +19,7 @@
   {
    "id": 15,
    "name": "Open leg boxes",
-   "completions": 93
+   "completions": 94
   },
   {
    "id": 11,
@@ -29,7 +29,7 @@
   {
    "id": 2,
    "name": "Kill bots as Recruit/Soldier",
-   "completions": 70
+   "completions": 71
   },
   {
    "id": 3,
@@ -44,7 +44,7 @@
   {
    "id": 12,
    "name": "Top5 points",
-   "completions": 52
+   "completions": 53
   },
   {
    "id": 24,
